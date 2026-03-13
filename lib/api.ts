@@ -1,0 +1,38 @@
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: "/api",
+  headers: { "Content-Type": "application/json" },
+});
+
+// ─── Request Interceptor: Attach JWT ──────────────────────────────────
+api.interceptors.request.use((config) => {
+  if (typeof window !== "undefined") {
+    const token = localStorage.getItem("mediflow_token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  }
+  return config;
+});
+
+// ─── Response Interceptor: Unwrap + handle 401 ───────────────────────
+api.interceptors.response.use(
+  (response) => {
+    // The backend wraps responses in { success, data, timestamp }
+    // Return the full response — callers can unwrap .data as needed
+    return response;
+  },
+  (error) => {
+    if (error.response?.status === 401) {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("mediflow_token");
+        localStorage.removeItem("mediflow_user");
+        window.location.href = "/login";
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default api;
