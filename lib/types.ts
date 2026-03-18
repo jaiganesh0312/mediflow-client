@@ -1,3 +1,5 @@
+import type { LucideIcon } from "lucide-react";
+
 // ─── Enums ───────────────────────────────────────────────────────────────
 
 export type UserRole = "DOCTOR" | "RECEPTIONIST" | "ADMIN";
@@ -218,7 +220,7 @@ export interface RegisterPayload {
 }
 
 export interface AuthResponse {
-  access_token: string;
+  accessToken: string;
   user: Doctor;
 }
 
@@ -245,4 +247,34 @@ export interface PeakHourItem {
   hour: number;
   count: number;
   isPeak: boolean;
+}
+
+// ─── UI & Store Types ──────────────────────────────────────────────────────
+
+export interface AuthState {
+  user: Doctor | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+
+  login: (payload: LoginPayload) => Promise<void>;
+  register: (payload: RegisterPayload) => Promise<void>;
+  logout: () => void;
+  hydrate: () => void;
+  getRole: () => UserRole | null;
+  hasRole: (...roles: UserRole[]) => boolean;
+}
+
+export interface StatsData {
+  totalDoctors: number;
+  totalPatients: number;
+  todayAppointments: number;
+  activeQueue: number;
+}
+
+export interface NavItem {
+  title: string;
+  href: string;
+  icon: LucideIcon;
+  roles?: UserRole[];
 }

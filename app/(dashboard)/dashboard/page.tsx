@@ -18,14 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import api from "@/lib/api";
-import type { Appointment, Doctor } from "@/lib/types";
-
-interface StatsData {
-  totalDoctors: number;
-  totalPatients: number;
-  todayAppointments: number;
-  activeQueue: number;
-}
+import type { Appointment, Doctor, StatsData } from "@/lib/types";
 
 export default function DashboardPage() {
   const { user } = useAuthStore();

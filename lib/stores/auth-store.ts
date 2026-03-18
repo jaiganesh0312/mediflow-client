@@ -2,21 +2,7 @@
 
 import { create } from "zustand";
 import api from "@/lib/api";
-import type { Doctor, UserRole, LoginPayload, RegisterPayload, AuthResponse } from "@/lib/types";
-
-interface AuthState {
-  user: Doctor | null;
-  token: string | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-
-  login: (payload: LoginPayload) => Promise<void>;
-  register: (payload: RegisterPayload) => Promise<void>;
-  logout: () => void;
-  hydrate: () => void;
-  getRole: () => UserRole | null;
-  hasRole: (...roles: UserRole[]) => boolean;
-}
+import type { Doctor, UserRole, LoginPayload, RegisterPayload, AuthResponse, AuthState } from "@/lib/types";
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
@@ -28,10 +14,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true });
     try {
       const res = await api.post<{ data: AuthResponse }>("/auth/login", payload);
-      const { access_token, user } = res.data.data;
-      localStorage.setItem("mediflow_token", access_token);
+      const { accessToken, user } = res.data.data;
+      localStorage.setItem("mediflow_token", accessToken);
       localStorage.setItem("mediflow_user", JSON.stringify(user));
-      set({ user, token: access_token, isAuthenticated: true, isLoading: false });
+      set({ user, token: accessToken, isAuthenticated: true, isLoading: false });
     } catch (error) {
       set({ isLoading: false });
       throw error;

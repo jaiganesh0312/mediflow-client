@@ -30,14 +30,7 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { useAuthStore } from "@/lib/stores/auth-store";
-import type { UserRole } from "@/lib/types";
-
-interface NavItem {
-  title: string;
-  href: string;
-  icon: LucideIcon;
-  roles?: UserRole[];
-}
+import type { UserRole, NavItem } from "@/lib/types";
 
 const mainNav: NavItem[] = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },

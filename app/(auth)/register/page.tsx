@@ -53,7 +53,7 @@ const registerSchema = z.object({
     .regex(/[^A-Za-z0-9]/, "Must contain at least one special character"),
   departmentId: z.string().uuid("Please select a department"),
   specialization: z.string().optional(),
-  role: z.enum(["DOCTOR", "RECEPTIONIST", "ADMIN"]).optional(),
+  role: z.enum(["DOCTOR", "RECEPTIONIST"]).optional(),
 });
 
 type RegisterValues = z.infer<typeof registerSchema>;
@@ -234,7 +234,6 @@ export default function RegisterPage() {
                       <SelectContent>
                         <SelectItem value="DOCTOR">Doctor</SelectItem>
                         <SelectItem value="RECEPTIONIST">Receptionist</SelectItem>
-                        <SelectItem value="ADMIN">Admin</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
