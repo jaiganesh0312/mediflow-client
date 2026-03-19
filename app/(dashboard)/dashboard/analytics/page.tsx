@@ -10,11 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import api from "@/lib/api";
-import type { WaitTimeAnalytics, DoctorLoadItem, PeakHourItem } from "@/lib/types";
+import type { WaitTimeAnalytics, UserLoadItem, PeakHourItem } from "@/lib/types";
 
 export default function AnalyticsPage() {
   const [waitTimes, setWaitTimes] = useState<WaitTimeAnalytics | null>(null);
-  const [doctorLoad, setDoctorLoad] = useState<DoctorLoadItem[]>([]);
+  const [userLoad, setUserLoad] = useState<UserLoadItem[]>([]);
   const [peakHours, setPeakHours] = useState<PeakHourItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [date, setDate] = useState("");
@@ -26,11 +26,11 @@ export default function AnalyticsPage() {
         const params = date ? { date } : {};
         const [wtRes, dlRes, phRes] = await Promise.all([
           api.get<{ data: WaitTimeAnalytics }>("/analytics/wait-times", { params }),
-          api.get<{ data: DoctorLoadItem[] }>("/analytics/doctor-load", { params }),
+          api.get<{ data: UserLoadItem[] }>("/analytics/user-load", { params }),
           api.get<{ data: PeakHourItem[] }>("/analytics/peak-hours", { params }),
         ]);
         setWaitTimes(wtRes.data.data);
-        setDoctorLoad(dlRes.data.data ?? []);
+        setUserLoad(dlRes.data.data ?? []);
         setPeakHours(phRes.data.data ?? []);
       } catch {
         toast.error("Failed to load analytics");
@@ -86,21 +86,21 @@ export default function AnalyticsPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Doctor Load */}
+        {/* User Load */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Users className="h-5 w-5 text-primary" />
-              Doctor Load
+              User Load
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {doctorLoad.length > 0 ? (
+            {userLoad.length > 0 ? (
               <div className="space-y-3">
-                {doctorLoad.map((doc) => (
-                  <div key={doc.doctorId} className="flex items-center justify-between rounded-lg border border-border/50 p-3">
+                {userLoad.map((doc) => (
+                  <div key={doc.userId} className="flex items-center justify-between rounded-lg border border-border/50 p-3">
                     <div>
-                      <p className="font-medium text-sm">{doc.doctorName}</p>
+                      <p className="font-medium text-sm">{doc.userName}</p>
                       <p className="text-xs text-muted-foreground">{doc.totalPatients} patients</p>
                     </div>
                     <div className="flex gap-1">

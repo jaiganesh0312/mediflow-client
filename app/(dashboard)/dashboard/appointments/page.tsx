@@ -52,11 +52,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import api from "@/lib/api";
-import type { Appointment, Doctor, Patient } from "@/lib/types";
+import type { Appointment, User, Patient } from "@/lib/types";
 
 const bookSchema = z.object({
   patientId: z.string().uuid("Select a patient"),
-  doctorId: z.string().uuid("Select a doctor"),
+  userId: z.string().uuid("Select a user"),
   date: z.string().min(1, "Date is required"),
   startTime: z.string().min(1, "Start time is required"),
   endTime: z.string().min(1, "End time is required"),
@@ -66,7 +66,7 @@ type BookValues = z.infer<typeof bookSchema>;
 
 export default function AppointmentsPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -76,7 +76,7 @@ export default function AppointmentsPage() {
 
   const form = useForm<BookValues>({
     resolver: zodResolver(bookSchema),
-    defaultValues: { patientId: "", doctorId: "", date: "", startTime: "", endTime: "", notes: "" },
+    defaultValues: { patientId: "", userId: "", date: "", startTime: "", endTime: "", notes: "" },
   });
 
   async function fetchData() {
@@ -86,11 +86,11 @@ export default function AppointmentsPage() {
       if (filterDate) params.date = filterDate;
       const [aptsRes, docsRes, patsRes] = await Promise.all([
         api.get<{ data: Appointment[] }>("/appointments", { params }),
-        api.get<{ data: Doctor[] }>("/doctors"),
+        api.get<{ data: User[] }>("/users"),
         api.get<{ data: Patient[] }>("/patients"),
       ]);
       setAppointments(aptsRes.data.data ?? []);
-      setDoctors(docsRes.data.data ?? []);
+      setUsers(docsRes.data.data ?? []);
       setPatients(patsRes.data.data ?? []);
     } catch {
       toast.error("Failed to load appointments");
@@ -166,13 +166,13 @@ export default function AppointmentsPage() {
                     <FormMessage />
                   </FormItem>
                 )} />
-                <FormField control={form.control} name="doctorId" render={({ field }) => (
+                <FormField control={form.control} name="userId" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Doctor</FormLabel>
+                    <FormLabel>User</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="Select doctor" /></SelectTrigger></FormControl>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select user" /></SelectTrigger></FormControl>
                       <SelectContent>
-                        {doctors.map((d) => (<SelectItem key={d.id} value={d.id}>{d.name} — {d.specialization ?? "General"}</SelectItem>))}
+                        {users.map((d) => (<SelectItem key={d.id} value={d.id}>{d.name} — {d.specialization ?? "General"}</SelectItem>))}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -242,7 +242,7 @@ export default function AppointmentsPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Patient</TableHead>
-                  <TableHead>Doctor</TableHead>
+                  <TableHead>User</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Time</TableHead>
                   <TableHead>Status</TableHead>
@@ -253,7 +253,7 @@ export default function AppointmentsPage() {
                 {appointments.map((apt) => (
                   <TableRow key={apt.id}>
                     <TableCell className="font-medium">{apt.patient?.name ?? "—"}</TableCell>
-                    <TableCell>{apt.doctor?.name ?? "—"}</TableCell>
+                    <TableCell>{apt.user?.name ?? "—"}</TableCell>
                     <TableCell>{format(new Date(apt.date), "dd MMM yyyy")}</TableCell>
                     <TableCell className="font-mono text-sm">{apt.startTime} – {apt.endTime}</TableCell>
                     <TableCell>

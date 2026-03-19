@@ -20,7 +20,7 @@ export interface Department {
   createdAt: string;
   updatedAt: string;
   rooms?: Room[];
-  doctors?: Doctor[];
+  users?: User[];
 }
 
 export interface Room {
@@ -36,7 +36,7 @@ export interface Room {
   department?: Department;
 }
 
-export interface Doctor {
+export interface User {
   id: string;
   name: string;
   email: string;
@@ -53,12 +53,12 @@ export interface Doctor {
   createdAt: string;
   updatedAt: string;
   department?: Department;
-  availability?: DoctorAvailability[];
+  availability?: UserAvailability[];
 }
 
-export interface DoctorAvailability {
+export interface UserAvailability {
   id: string;
-  doctorId: string;
+  userId: string;
   dayOfWeek: DayOfWeek;
   startTime: string;
   endTime: string;
@@ -87,7 +87,7 @@ export interface Patient {
 export interface Appointment {
   id: string;
   patientId: string;
-  doctorId: string;
+  userId: string;
   date: string;
   startTime: string;
   endTime: string;
@@ -96,14 +96,14 @@ export interface Appointment {
   createdAt: string;
   updatedAt: string;
   patient?: Patient;
-  doctor?: Doctor;
+  user?: User;
 }
 
 export interface Token {
   id: string;
   tokenNumber: string;
   patientId: string;
-  doctorId: string;
+  userId: string;
   date: string;
   status: TokenStatus;
   isEmergency: boolean;
@@ -112,7 +112,7 @@ export interface Token {
   createdAt: string;
   updatedAt: string;
   patient?: Patient;
-  doctor?: Doctor;
+  user?: User;
 }
 
 export interface Vitals {
@@ -129,7 +129,7 @@ export interface Consultation {
   appointmentId?: string | null;
   tokenId?: string | null;
   patientId: string;
-  doctorId: string;
+  userId: string;
   diagnosis?: string | null;
   symptoms: string[];
   notes?: string | null;
@@ -138,7 +138,7 @@ export interface Consultation {
   createdAt: string;
   updatedAt: string;
   patient?: Patient;
-  doctor?: Doctor;
+  user?: User;
   prescriptions?: Prescription[];
 }
 
@@ -221,7 +221,7 @@ export interface RegisterPayload {
 
 export interface AuthResponse {
   accessToken: string;
-  user: Doctor;
+  user: User;
 }
 
 // ─── Analytics Types ─────────────────────────────────────────────────────
@@ -234,9 +234,9 @@ export interface WaitTimeAnalytics {
   totalPatients: number;
 }
 
-export interface DoctorLoadItem {
-  doctorId: string;
-  doctorName: string;
+export interface UserLoadItem {
+  userId: string;
+  userName: string;
   totalPatients: number;
   completed: number;
   inProgress: number;
@@ -252,7 +252,7 @@ export interface PeakHourItem {
 // ─── UI & Store Types ──────────────────────────────────────────────────────
 
 export interface AuthState {
-  user: Doctor | null;
+  user: User | null;
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
@@ -266,7 +266,7 @@ export interface AuthState {
 }
 
 export interface StatsData {
-  totalDoctors: number;
+  totalUsers: number;
   totalPatients: number;
   todayAppointments: number;
   activeQueue: number;

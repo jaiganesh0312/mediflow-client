@@ -42,7 +42,7 @@ export default function ConsultationsPage() {
                   <div>
                     <p className="font-medium">{c.diagnosis ?? "General Consultation"}</p>
                     <p className="text-sm text-muted-foreground">
-                      {c.patient?.name ?? "Patient"} • Dr. {c.doctor?.name ?? "—"} • {format(new Date(c.createdAt), "dd MMM yyyy")}
+                      {c.patient?.name ?? "Patient"} • Dr. {c.user?.name ?? "—"} • {format(new Date(c.createdAt), "dd MMM yyyy")}
                     </p>
                     {c.symptoms.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1">

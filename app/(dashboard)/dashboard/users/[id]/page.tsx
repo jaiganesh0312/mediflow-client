@@ -23,40 +23,40 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import api from "@/lib/api";
-import type { Doctor, DoctorAvailability } from "@/lib/types";
+import type { User, UserAvailability } from "@/lib/types";
 
-export default function DoctorDetailPage() {
+export default function UserDetailPage() {
   const params = useParams();
   const id = params.id as string;
-  const [doctor, setDoctor] = useState<Doctor | null>(null);
-  const [availability, setAvailability] = useState<DoctorAvailability[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [availability, setAvailability] = useState<UserAvailability[]>([]);
   const [slots, setSlots] = useState<string[]>([]);
   const [slotDate, setSlotDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [loading, setLoading] = useState(true);
   const [slotsLoading, setSlotsLoading] = useState(false);
 
   useEffect(() => {
-    async function fetchDoctor() {
+    async function fetchUser() {
       try {
         const [docRes, availRes] = await Promise.all([
-          api.get<{ data: Doctor }>(`/doctors/${id}`),
-          api.get<{ data: DoctorAvailability[] }>(`/doctors/${id}/availability`),
+          api.get<{ data: User }>(`/users/${id}`),
+          api.get<{ data: UserAvailability[] }>(`/users/${id}/availability`),
         ]);
-        setDoctor(docRes.data.data);
+        setUser(docRes.data.data);
         setAvailability(availRes.data.data ?? []);
       } catch {
-        toast.error("Failed to load doctor");
+        toast.error("Failed to load user");
       } finally {
         setLoading(false);
       }
     }
-    fetchDoctor();
+    fetchUser();
   }, [id]);
 
   async function fetchSlots(date: string) {
     setSlotsLoading(true);
     try {
-      const res = await api.get<{ data: string[] }>(`/doctors/${id}/slots`, {
+      const res = await api.get<{ data: string[] }>(`/users/${id}/slots`, {
         params: { date },
       });
       setSlots(res.data.data ?? []);
@@ -94,18 +94,18 @@ export default function DoctorDetailPage() {
     );
   }
 
-  if (!doctor) {
+  if (!user) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <p className="text-muted-foreground">Doctor not found</p>
+        <p className="text-muted-foreground">User not found</p>
         <Button asChild variant="outline" className="mt-4">
-          <Link href="/dashboard/doctors">Back to Doctors</Link>
+          <Link href="/dashboard/users">Back to Users</Link>
         </Button>
       </div>
     );
   }
 
-  const initials = doctor.name
+  const initials = user.name
     .split(" ")
     .map((n) => n[0])
     .join("")
@@ -115,9 +115,9 @@ export default function DoctorDetailPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <Button asChild variant="ghost" size="sm">
-        <Link href="/dashboard/doctors">
+        <Link href="/dashboard/users">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Doctors
+          Back to Users
         </Link>
       </Button>
 
@@ -132,31 +132,31 @@ export default function DoctorDetailPage() {
             </Avatar>
             <div className="flex-1 text-center sm:text-left">
               <div className="flex flex-col items-center gap-2 sm:flex-row">
-                <h1 className="text-2xl font-bold">{doctor.name}</h1>
-                <Badge variant={doctor.isActive ? "default" : "secondary"}>
-                  {doctor.isActive ? "Active" : "Inactive"}
+                <h1 className="text-2xl font-bold">{user.name}</h1>
+                <Badge variant={user.isActive ? "default" : "secondary"}>
+                  {user.isActive ? "Active" : "Inactive"}
                 </Badge>
-                <Badge variant="outline">{doctor.role}</Badge>
+                <Badge variant="outline">{user.role}</Badge>
               </div>
               <p className="mt-1 text-muted-foreground">
-                {doctor.specialization ?? "General Practice"}
+                {user.specialization ?? "General Practice"}
               </p>
               <Separator className="my-4" />
               <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <Mail className="h-4 w-4" /> {doctor.email}
+                  <Mail className="h-4 w-4" /> {user.email}
                 </div>
-                {doctor.phone && (
+                {user.phone && (
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <Phone className="h-4 w-4" /> {doctor.phone}
+                    <Phone className="h-4 w-4" /> {user.phone}
                   </div>
                 )}
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <Building2 className="h-4 w-4" /> {doctor.department?.name ?? "—"}
+                  <Building2 className="h-4 w-4" /> {user.department?.name ?? "—"}
                 </div>
-                {doctor.roomNumber && (
+                {user.roomNumber && (
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <DoorOpen className="h-4 w-4" /> Room {doctor.roomNumber}
+                    <DoorOpen className="h-4 w-4" /> Room {user.roomNumber}
                   </div>
                 )}
               </div>

@@ -191,7 +191,7 @@ export default function PatientDetailPage() {
                           {consult.diagnosis ?? "General consultation"}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                          Dr. {consult.doctor?.name ?? "—"} •{" "}
+                          Dr. {consult.user?.name ?? "—"} •{" "}
                           {format(new Date(consult.createdAt), "dd MMM yyyy")}
                         </p>
                         {consult.symptoms.length > 0 && (
@@ -235,7 +235,7 @@ export default function PatientDetailPage() {
                   <CardContent className="flex items-center justify-between p-4">
                     <div>
                       <p className="font-medium">
-                        Dr. {apt.doctor?.name ?? "—"}
+                        Dr. {apt.user?.name ?? "—"}
                       </p>
                       <p className="text-sm text-muted-foreground">
                         {format(new Date(apt.date), "dd MMM yyyy")} •{" "}

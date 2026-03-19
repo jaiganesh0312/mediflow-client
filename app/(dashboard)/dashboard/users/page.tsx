@@ -18,10 +18,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import api from "@/lib/api";
-import type { Doctor, Department } from "@/lib/types";
+import type { User, Department } from "@/lib/types";
 
-export default function DoctorsPage() {
-  const [doctors, setDoctors] = useState<Doctor[]>([]);
+export default function UsersPage() {
+  const [users, setUsers] = useState<User[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterDept, setFilterDept] = useState<string>("all");
@@ -30,14 +30,14 @@ export default function DoctorsPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [doctorsRes, deptsRes] = await Promise.all([
-          api.get<{ data: Doctor[] }>("/doctors"),
+        const [usersRes, deptsRes] = await Promise.all([
+          api.get<{ data: User[] }>("/users"),
           api.get<{ data: Department[] }>("/departments"),
         ]);
-        setDoctors(doctorsRes.data.data ?? []);
+        setUsers(usersRes.data.data ?? []);
         setDepartments(deptsRes.data.data ?? []);
       } catch {
-        toast.error("Failed to load doctors");
+        toast.error("Failed to load users");
       } finally {
         setLoading(false);
       }
@@ -45,7 +45,7 @@ export default function DoctorsPage() {
     fetchData();
   }, []);
 
-  const filtered = doctors.filter((doc) => {
+  const filtered = users.filter((doc) => {
     const matchesDept = filterDept === "all" || doc.departmentId === filterDept;
     const matchesSearch =
       !search ||
@@ -57,9 +57,9 @@ export default function DoctorsPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Doctors</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Users</h1>
         <p className="text-muted-foreground">
-          Browse and manage doctor profiles
+          Browse and manage user profiles
         </p>
       </div>
 
@@ -68,7 +68,7 @@ export default function DoctorsPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            id="search-doctors"
+            id="search-users"
             placeholder="Search by name or specialization..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -90,7 +90,7 @@ export default function DoctorsPage() {
         </Select>
       </div>
 
-      {/* Doctor Cards */}
+      {/* User Cards */}
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -110,7 +110,7 @@ export default function DoctorsPage() {
       ) : filtered.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((doc) => (
-            <Link key={doc.id} href={`/dashboard/doctors/${doc.id}`}>
+            <Link key={doc.id} href={`/dashboard/users/${doc.id}`}>
               <Card className="group cursor-pointer transition-all hover:shadow-md hover:border-primary/20">
                 <CardContent className="p-5">
                   <div className="flex items-start gap-4">
@@ -158,7 +158,7 @@ export default function DoctorsPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Stethoscope className="mb-3 h-10 w-10 text-muted-foreground/50" />
-            <p className="text-muted-foreground">No doctors found</p>
+            <p className="text-muted-foreground">No users found</p>
           </CardContent>
         </Card>
       )}

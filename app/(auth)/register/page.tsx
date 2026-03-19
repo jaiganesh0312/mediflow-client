@@ -106,7 +106,7 @@ export default function RegisterPage() {
       <CardHeader className="text-center">
         <CardTitle className="text-xl">Create Account</CardTitle>
         <CardDescription>
-          Register as a doctor or staff member
+          Register as a user or staff member
         </CardDescription>
       </CardHeader>
 
@@ -232,7 +232,7 @@ export default function RegisterPage() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="DOCTOR">Doctor</SelectItem>
+                        <SelectItem value="DOCTOR">User</SelectItem>
                         <SelectItem value="RECEPTIONIST">Receptionist</SelectItem>
                       </SelectContent>
                     </Select>

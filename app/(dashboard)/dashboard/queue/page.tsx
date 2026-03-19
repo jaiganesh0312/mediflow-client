@@ -26,32 +26,32 @@ import {
 import { useSocket } from "@/hooks/use-socket";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import api from "@/lib/api";
-import type { Token, Doctor } from "@/lib/types";
+import type { Token, User } from "@/lib/types";
 
 export default function QueuePage() {
   const { hasRole } = useAuthStore();
   const { onEvent } = useSocket();
-  const [doctors, setDoctors] = useState<Doctor[]>([]);
-  const [selectedDoctor, setSelectedDoctor] = useState<string>("");
+  const [users, setUsers] = useState<User[]>([]);
+  const [selectedUser, setSelectedUser] = useState<string>("");
   const [queue, setQueue] = useState<Token[]>([]);
   const [serving, setServing] = useState<Token | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get<{ data: Doctor[] }>("/doctors").then((res) => {
+    api.get<{ data: User[] }>("/users").then((res) => {
       const docs = res.data.data ?? [];
-      setDoctors(docs);
-      if (docs.length > 0) setSelectedDoctor(docs[0].id);
-    }).catch(() => toast.error("Failed to load doctors"));
+      setUsers(docs);
+      if (docs.length > 0) setSelectedUser(docs[0].id);
+    }).catch(() => toast.error("Failed to load users"));
   }, []);
 
   const fetchQueue = useCallback(async () => {
-    if (!selectedDoctor) return;
+    if (!selectedUser) return;
     setLoading(true);
     try {
       const [queueRes, servingRes] = await Promise.all([
-        api.get<{ data: Token[] }>(`/tokens/queue/${selectedDoctor}`),
-        api.get<{ data: Token | null }>(`/tokens/serving/${selectedDoctor}`),
+        api.get<{ data: Token[] }>(`/tokens/queue/${selectedUser}`),
+        api.get<{ data: Token | null }>(`/tokens/serving/${selectedUser}`),
       ]);
       setQueue(queueRes.data.data ?? []);
       setServing(servingRes.data.data ?? null);
@@ -62,22 +62,22 @@ export default function QueuePage() {
     } finally {
       setLoading(false);
     }
-  }, [selectedDoctor]);
+  }, [selectedUser]);
 
   useEffect(() => { fetchQueue(); }, [fetchQueue]);
 
   // Real-time updates
   useEffect(() => {
-    if (!selectedDoctor) return;
+    if (!selectedUser) return;
     const cleanups = [
       onEvent("token:issued", () => fetchQueue()),
       onEvent("token:called", () => fetchQueue()),
       onEvent("token:completed", () => fetchQueue()),
       onEvent("token:skipped", () => fetchQueue()),
-      onEvent(`queue:${selectedDoctor}`, () => fetchQueue()),
+      onEvent(`queue:${selectedUser}`, () => fetchQueue()),
     ];
     return () => cleanups.forEach((fn) => fn());
-  }, [selectedDoctor, onEvent, fetchQueue]);
+  }, [selectedUser, onEvent, fetchQueue]);
 
   async function callNext(tokenId: string) {
     try {
@@ -112,12 +112,12 @@ export default function QueuePage() {
           <h1 className="text-2xl font-bold tracking-tight">Token Queue</h1>
           <p className="text-muted-foreground">Live patient queue management</p>
         </div>
-        <Select value={selectedDoctor} onValueChange={setSelectedDoctor}>
+        <Select value={selectedUser} onValueChange={setSelectedUser}>
           <SelectTrigger className="w-64">
-            <SelectValue placeholder="Select Doctor" />
+            <SelectValue placeholder="Select User" />
           </SelectTrigger>
           <SelectContent>
-            {doctors.map((d) => (
+            {users.map((d) => (
               <SelectItem key={d.id} value={d.id}>
                 {d.name} — {d.specialization ?? "General"}
               </SelectItem>

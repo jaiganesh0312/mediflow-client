@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import api from "@/lib/api";
-import type { Appointment, Doctor, StatsData } from "@/lib/types";
+import type { Appointment, User, StatsData } from "@/lib/types";
 
 export default function DashboardPage() {
   const { user } = useAuthStore();
@@ -29,8 +29,8 @@ export default function DashboardPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [doctors, patients, appointments] = await Promise.all([
-          api.get<{ data: Doctor[] }>("/doctors"),
+        const [users, patients, appointments] = await Promise.all([
+          api.get<{ data: User[] }>("/users"),
           api.get<{ data: unknown[] }>("/patients"),
           api.get<{ data: Appointment[] }>("/appointments", {
             params: { date: new Date().toISOString().split("T")[0] },
@@ -38,14 +38,14 @@ export default function DashboardPage() {
         ]);
 
         setStats({
-          totalDoctors: doctors.data.data?.length ?? 0,
+          totalUsers: users.data.data?.length ?? 0,
           totalPatients: patients.data.data?.length ?? 0,
           todayAppointments: appointments.data.data?.length ?? 0,
           activeQueue: 0,
         });
         setRecentAppointments((appointments.data.data ?? []).slice(0, 5));
       } catch {
-        setStats({ totalDoctors: 0, totalPatients: 0, todayAppointments: 0, activeQueue: 0 });
+        setStats({ totalUsers: 0, totalPatients: 0, todayAppointments: 0, activeQueue: 0 });
       } finally {
         setLoading(false);
       }
@@ -79,10 +79,10 @@ export default function DashboardPage() {
       bg: "bg-chart-4/10",
     },
     {
-      title: "Active Doctors",
-      value: stats?.totalDoctors ?? 0,
+      title: "Active Users",
+      value: stats?.totalUsers ?? 0,
       icon: Stethoscope,
-      href: "/dashboard/doctors",
+      href: "/dashboard/users",
       color: "text-chart-5",
       bg: "bg-chart-5/10",
     },
@@ -100,7 +100,7 @@ export default function DashboardPage() {
       {/* Welcome Header */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight">
-          {getGreeting()}, {user?.name?.split(" ")[0] ?? "Doctor"} 👋
+          {getGreeting()}, {user?.name?.split(" ")[0] ?? "User"} 👋
         </h1>
         <p className="text-muted-foreground">
           Here&apos;s what&apos;s happening at your clinic today.
@@ -175,11 +175,11 @@ export default function DashboardPage() {
                 </Link>
               </Button>
               <Button asChild variant="outline" className="justify-start h-auto py-3">
-                <Link href="/dashboard/doctors">
+                <Link href="/dashboard/users">
                   <Stethoscope className="mr-2 h-4 w-4 text-chart-5" />
                   <div className="text-left">
-                    <p className="text-sm font-medium">View Doctors</p>
-                    <p className="text-xs text-muted-foreground">Browse all doctors</p>
+                    <p className="text-sm font-medium">View Users</p>
+                    <p className="text-xs text-muted-foreground">Browse all users</p>
                   </div>
                 </Link>
               </Button>
