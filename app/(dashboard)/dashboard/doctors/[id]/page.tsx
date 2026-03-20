@@ -25,10 +25,10 @@ import { Input } from "@/components/ui/input";
 import api from "@/lib/api";
 import type { User, UserAvailability } from "@/lib/types";
 
-export default function UserDetailPage() {
+export default function DoctorDetailPage() {
   const params = useParams();
   const id = params.id as string;
-  const [user, setUser] = useState<User | null>(null);
+  const [doctor, setDoctor] = useState<User | null>(null);
   const [availability, setAvailability] = useState<UserAvailability[]>([]);
   const [slots, setSlots] = useState<string[]>([]);
   const [slotDate, setSlotDate] = useState(format(new Date(), "yyyy-MM-dd"));
@@ -36,21 +36,21 @@ export default function UserDetailPage() {
   const [slotsLoading, setSlotsLoading] = useState(false);
 
   useEffect(() => {
-    async function fetchUser() {
+    async function fetchDoctor() {
       try {
         const [docRes, availRes] = await Promise.all([
           api.get<{ data: User }>(`/users/${id}`),
           api.get<{ data: UserAvailability[] }>(`/users/${id}/availability`),
         ]);
-        setUser(docRes.data.data);
+        setDoctor(docRes.data.data);
         setAvailability(availRes.data.data ?? []);
       } catch {
-        toast.error("Failed to load user");
+        toast.error("Failed to load doctor");
       } finally {
         setLoading(false);
       }
     }
-    fetchUser();
+    fetchDoctor();
   }, [id]);
 
   async function fetchSlots(date: string) {
@@ -94,18 +94,18 @@ export default function UserDetailPage() {
     );
   }
 
-  if (!user) {
+  if (!doctor) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <p className="text-muted-foreground">User not found</p>
+        <p className="text-muted-foreground">Doctor not found</p>
         <Button asChild variant="outline" className="mt-4">
-          <Link href="/dashboard/users">Back to Users</Link>
+          <Link href="/dashboard/doctors">Back to Doctors</Link>
         </Button>
       </div>
     );
   }
 
-  const initials = user.name
+  const initials = doctor.name
     .split(" ")
     .map((n) => n[0])
     .join("")
@@ -115,9 +115,9 @@ export default function UserDetailPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <Button asChild variant="ghost" size="sm">
-        <Link href="/dashboard/users">
+        <Link href="/dashboard/doctors">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Users
+          Back to Doctors
         </Link>
       </Button>
 
@@ -132,31 +132,31 @@ export default function UserDetailPage() {
             </Avatar>
             <div className="flex-1 text-center sm:text-left">
               <div className="flex flex-col items-center gap-2 sm:flex-row">
-                <h1 className="text-2xl font-bold">{user.name}</h1>
-                <Badge variant={user.isActive ? "default" : "secondary"}>
-                  {user.isActive ? "Active" : "Inactive"}
+                <h1 className="text-2xl font-bold">{doctor.name}</h1>
+                <Badge variant={doctor.isActive ? "default" : "secondary"}>
+                  {doctor.isActive ? "Active" : "Inactive"}
                 </Badge>
-                <Badge variant="outline">{user.role}</Badge>
+                <Badge variant="outline">{doctor.role}</Badge>
               </div>
               <p className="mt-1 text-muted-foreground">
-                {user.specialization ?? "General Practice"}
+                {doctor.specialization ?? "General Practice"}
               </p>
               <Separator className="my-4" />
               <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <Mail className="h-4 w-4" /> {user.email}
+                  <Mail className="h-4 w-4" /> {doctor.email}
                 </div>
-                {user.phone && (
+                {doctor.phone && (
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <Phone className="h-4 w-4" /> {user.phone}
+                    <Phone className="h-4 w-4" /> {doctor.phone}
                   </div>
                 )}
                 <div className="flex items-center gap-2 text-muted-foreground">
-                  <Building2 className="h-4 w-4" /> {user.department?.name ?? "—"}
+                  <Building2 className="h-4 w-4" /> {doctor.department?.name ?? "—"}
                 </div>
-                {user.roomNumber && (
+                {doctor.roomNumber && (
                   <div className="flex items-center gap-2 text-muted-foreground">
-                    <DoorOpen className="h-4 w-4" /> Room {user.roomNumber}
+                    <DoorOpen className="h-4 w-4" /> Room {doctor.roomNumber}
                   </div>
                 )}
               </div>

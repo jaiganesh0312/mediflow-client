@@ -29,7 +29,8 @@ export default function DashboardPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [users, patients, appointments] = await Promise.all([
+        const [doctors, patients, appointments] = await Promise.all([
+          // /users defaults to role=DOCTOR
           api.get<{ data: User[] }>("/users"),
           api.get<{ data: unknown[] }>("/patients"),
           api.get<{ data: Appointment[] }>("/appointments", {
@@ -38,14 +39,14 @@ export default function DashboardPage() {
         ]);
 
         setStats({
-          totalUsers: users.data.data?.length ?? 0,
+          totalDoctors: doctors.data.data?.length ?? 0,
           totalPatients: patients.data.data?.length ?? 0,
           todayAppointments: appointments.data.data?.length ?? 0,
           activeQueue: 0,
         });
         setRecentAppointments((appointments.data.data ?? []).slice(0, 5));
       } catch {
-        setStats({ totalUsers: 0, totalPatients: 0, todayAppointments: 0, activeQueue: 0 });
+        setStats({ totalDoctors: 0, totalPatients: 0, todayAppointments: 0, activeQueue: 0 });
       } finally {
         setLoading(false);
       }
@@ -79,10 +80,10 @@ export default function DashboardPage() {
       bg: "bg-chart-4/10",
     },
     {
-      title: "Active Users",
-      value: stats?.totalUsers ?? 0,
+      title: "Active Doctors",
+      value: stats?.totalDoctors ?? 0,
       icon: Stethoscope,
-      href: "/dashboard/users",
+      href: "/dashboard/doctors",
       color: "text-chart-5",
       bg: "bg-chart-5/10",
     },
@@ -175,11 +176,11 @@ export default function DashboardPage() {
                 </Link>
               </Button>
               <Button asChild variant="outline" className="justify-start h-auto py-3">
-                <Link href="/dashboard/users">
+                <Link href="/dashboard/doctors">
                   <Stethoscope className="mr-2 h-4 w-4 text-chart-5" />
                   <div className="text-left">
-                    <p className="text-sm font-medium">View Users</p>
-                    <p className="text-xs text-muted-foreground">Browse all users</p>
+                    <p className="text-sm font-medium">View Doctors</p>
+                    <p className="text-xs text-muted-foreground">Browse all doctors</p>
                   </div>
                 </Link>
               </Button>

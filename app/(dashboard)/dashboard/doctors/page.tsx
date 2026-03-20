@@ -20,8 +20,8 @@ import {
 import api from "@/lib/api";
 import type { User, Department } from "@/lib/types";
 
-export default function UsersPage() {
-  const [users, setUsers] = useState<User[]>([]);
+export default function DoctorsPage() {
+  const [doctors, setDoctors] = useState<User[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterDept, setFilterDept] = useState<string>("all");
@@ -30,14 +30,15 @@ export default function UsersPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [usersRes, deptsRes] = await Promise.all([
+        const [doctorsRes, deptsRes] = await Promise.all([
+          // The /users endpoint defaults to role=DOCTOR
           api.get<{ data: User[] }>("/users"),
           api.get<{ data: Department[] }>("/departments"),
         ]);
-        setUsers(usersRes.data.data ?? []);
+        setDoctors(doctorsRes.data.data ?? []);
         setDepartments(deptsRes.data.data ?? []);
       } catch {
-        toast.error("Failed to load users");
+        toast.error("Failed to load doctors");
       } finally {
         setLoading(false);
       }
@@ -45,7 +46,7 @@ export default function UsersPage() {
     fetchData();
   }, []);
 
-  const filtered = users.filter((doc) => {
+  const filtered = doctors.filter((doc) => {
     const matchesDept = filterDept === "all" || doc.departmentId === filterDept;
     const matchesSearch =
       !search ||
@@ -57,9 +58,9 @@ export default function UsersPage() {
   return (
     <div className="space-y-6 animate-fade-in">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Users</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Doctors</h1>
         <p className="text-muted-foreground">
-          Browse and manage user profiles
+          Browse and manage doctor profiles
         </p>
       </div>
 
@@ -68,7 +69,7 @@ export default function UsersPage() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            id="search-users"
+            id="search-doctors"
             placeholder="Search by name or specialization..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -90,7 +91,7 @@ export default function UsersPage() {
         </Select>
       </div>
 
-      {/* User Cards */}
+      {/* Doctor Cards */}
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -110,7 +111,7 @@ export default function UsersPage() {
       ) : filtered.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((doc) => (
-            <Link key={doc.id} href={`/dashboard/users/${doc.id}`}>
+            <Link key={doc.id} href={`/dashboard/doctors/${doc.id}`}>
               <Card className="group cursor-pointer transition-all hover:shadow-md hover:border-primary/20">
                 <CardContent className="p-5">
                   <div className="flex items-start gap-4">
@@ -158,7 +159,7 @@ export default function UsersPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Stethoscope className="mb-3 h-10 w-10 text-muted-foreground/50" />
-            <p className="text-muted-foreground">No users found</p>
+            <p className="text-muted-foreground">No doctors found</p>
           </CardContent>
         </Card>
       )}

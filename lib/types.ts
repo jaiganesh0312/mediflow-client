@@ -266,7 +266,7 @@ export interface AuthState {
 }
 
 export interface StatsData {
-  totalUsers: number;
+  totalDoctors: number;
   totalPatients: number;
   todayAppointments: number;
   activeQueue: number;
