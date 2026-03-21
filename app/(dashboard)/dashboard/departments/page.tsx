@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuthStore } from "@/lib/stores/auth-store";
+import { RoleGuard } from "@/components/role-guard";
 import api from "@/lib/api";
 import type { Department } from "@/lib/types";
 
@@ -83,6 +84,7 @@ export default function DepartmentsPage() {
   }
 
   return (
+    <RoleGuard allowedRoles={["ADMIN"]}>
     <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
@@ -212,5 +214,6 @@ export default function DepartmentsPage() {
         </Card>
       )}
     </div>
+    </RoleGuard>
   );
 }

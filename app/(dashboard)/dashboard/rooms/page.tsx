@@ -43,6 +43,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuthStore } from "@/lib/stores/auth-store";
+import { RoleGuard } from "@/components/role-guard";
 import api from "@/lib/api";
 import type { Room, Department } from "@/lib/types";
 
@@ -106,6 +107,7 @@ export default function RoomsPage() {
   const filtered = filterDept === "all" ? rooms : rooms.filter((r) => r.departmentId === filterDept);
 
   return (
+    <RoleGuard allowedRoles={["ADMIN"]}>
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -253,5 +255,6 @@ export default function RoomsPage() {
         </CardContent>
       </Card>
     </div>
+    </RoleGuard>
   );
 }

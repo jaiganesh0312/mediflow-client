@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RoleGuard } from "@/components/role-guard";
 import api from "@/lib/api";
 import type { Consultation } from "@/lib/types";
 
@@ -23,6 +24,7 @@ export default function ConsultationsPage() {
   }, []);
 
   return (
+    <RoleGuard allowedRoles={["DOCTOR", "ADMIN"]}>
     <div className="space-y-6 animate-fade-in">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Consultations</h1>
@@ -69,5 +71,6 @@ export default function ConsultationsPage() {
         </Card>
       )}
     </div>
+    </RoleGuard>
   );
 }

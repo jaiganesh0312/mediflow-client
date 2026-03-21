@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/lib/stores/auth-store";
+import { RoleGuard } from "@/components/role-guard";
 import api from "@/lib/api";
 import type { WaitTimeAnalytics, UserLoadItem, PeakHourItem } from "@/lib/types";
 
@@ -42,6 +43,7 @@ export default function AnalyticsPage() {
   }, [date]);
 
   return (
+    <RoleGuard allowedRoles={["DOCTOR", "ADMIN"]}>
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -150,5 +152,6 @@ export default function AnalyticsPage() {
         </Card>
       </div>
     </div>
+    </RoleGuard>
   );
 }

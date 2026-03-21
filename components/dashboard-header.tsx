@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, LogOut, User } from "lucide-react";
+import { Bell, LogOut, User, Stethoscope, Shield, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -67,11 +67,12 @@ export function DashboardHeader() {
               </AvatarFallback>
             </Avatar>
             <div className="hidden flex-col items-start text-left md:flex">
-              <span className="text-sm font-medium leading-none">
+              <span className={`text-sm font-medium leading-none ${user?.role === "DOCTOR" ? "text-emerald-500" :
+                user?.role === "ADMIN" ? "text-violet-500" :
+                  user?.role === "RECEPTIONIST" ? "text-slate-400" :
+                    "text-primary"
+                }`}>
                 {user?.name ?? "User"}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {user?.role ?? ""}
               </span>
             </div>
           </Button>

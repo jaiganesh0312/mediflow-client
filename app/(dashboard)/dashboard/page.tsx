@@ -9,6 +9,8 @@ import {
   Activity,
   Clock,
   ArrowUpRight,
+  ClipboardList,
+  BarChart3,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -21,7 +23,7 @@ import api from "@/lib/api";
 import type { Appointment, User, StatsData } from "@/lib/types";
 
 export default function DashboardPage() {
-  const { user } = useAuthStore();
+  const { user, hasRole } = useAuthStore();
   const [stats, setStats] = useState<StatsData | null>(null);
   const [recentAppointments, setRecentAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -148,24 +150,31 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Button asChild variant="outline" className="justify-start h-auto py-3">
-                <Link href="/dashboard/appointments">
-                  <CalendarCheck className="mr-2 h-4 w-4 text-chart-1" />
-                  <div className="text-left">
-                    <p className="text-sm font-medium">Book Appointment</p>
-                    <p className="text-xs text-muted-foreground">Schedule a new visit</p>
-                  </div>
-                </Link>
-              </Button>
-              <Button asChild variant="outline" className="justify-start h-auto py-3">
-                <Link href="/dashboard/patients">
-                  <Users className="mr-2 h-4 w-4 text-chart-4" />
-                  <div className="text-left">
-                    <p className="text-sm font-medium">Register Patient</p>
-                    <p className="text-xs text-muted-foreground">Add a new patient</p>
-                  </div>
-                </Link>
-              </Button>
+              {/* Receptionist & Admin: Book Appointment */}
+              {hasRole("RECEPTIONIST", "ADMIN") && (
+                <Button asChild variant="outline" className="justify-start h-auto py-3">
+                  <Link href="/dashboard/appointments">
+                    <CalendarCheck className="mr-2 h-4 w-4 text-chart-1" />
+                    <div className="text-left">
+                      <p className="text-sm font-medium">Book Appointment</p>
+                      <p className="text-xs text-muted-foreground">Schedule a new visit</p>
+                    </div>
+                  </Link>
+                </Button>
+              )}
+              {/* Receptionist & Admin: Register Patient */}
+              {hasRole("RECEPTIONIST", "ADMIN") && (
+                <Button asChild variant="outline" className="justify-start h-auto py-3">
+                  <Link href="/dashboard/patients">
+                    <Users className="mr-2 h-4 w-4 text-chart-4" />
+                    <div className="text-left">
+                      <p className="text-sm font-medium">Register Patient</p>
+                      <p className="text-xs text-muted-foreground">Add a new patient</p>
+                    </div>
+                  </Link>
+                </Button>
+              )}
+              {/* All roles: Token Queue */}
               <Button asChild variant="outline" className="justify-start h-auto py-3">
                 <Link href="/dashboard/queue">
                   <ListOrdered className="mr-2 h-4 w-4 text-chart-2" />
@@ -175,6 +184,7 @@ export default function DashboardPage() {
                   </div>
                 </Link>
               </Button>
+              {/* All roles: View Doctors */}
               <Button asChild variant="outline" className="justify-start h-auto py-3">
                 <Link href="/dashboard/doctors">
                   <Stethoscope className="mr-2 h-4 w-4 text-chart-5" />
@@ -184,6 +194,30 @@ export default function DashboardPage() {
                   </div>
                 </Link>
               </Button>
+              {/* Doctor & Admin: Consultations */}
+              {hasRole("DOCTOR", "ADMIN") && (
+                <Button asChild variant="outline" className="justify-start h-auto py-3">
+                  <Link href="/dashboard/consultations">
+                    <ClipboardList className="mr-2 h-4 w-4 text-chart-3" />
+                    <div className="text-left">
+                      <p className="text-sm font-medium">Consultations</p>
+                      <p className="text-xs text-muted-foreground">View & create consultations</p>
+                    </div>
+                  </Link>
+                </Button>
+              )}
+              {/* Doctor & Admin: Analytics */}
+              {hasRole("DOCTOR", "ADMIN") && (
+                <Button asChild variant="outline" className="justify-start h-auto py-3">
+                  <Link href="/dashboard/analytics">
+                    <BarChart3 className="mr-2 h-4 w-4 text-chart-1" />
+                    <div className="text-left">
+                      <p className="text-sm font-medium">Analytics</p>
+                      <p className="text-xs text-muted-foreground">View clinic insights</p>
+                    </div>
+                  </Link>
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>

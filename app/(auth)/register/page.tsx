@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, UserPlus } from "lucide-react";
+import { Loader2, UserPlus, Stethoscope, ClipboardList } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -34,27 +34,39 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import api from "@/lib/api";
 import type { Department } from "@/lib/types";
 
-const registerSchema = z.object({
-  name: z
-    .string()
-    .min(2, "Name must be at least 2 characters")
-    .max(100, "Name must be at most 100 characters"),
-  email: z.string().email("Please enter a valid email"),
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .regex(/[A-Z]/, "Must contain at least one uppercase letter")
-    .regex(/[a-z]/, "Must contain at least one lowercase letter")
-    .regex(/[0-9]/, "Must contain at least one number")
-    .regex(/[^A-Za-z0-9]/, "Must contain at least one special character"),
-  departmentId: z.string().uuid("Please select a department"),
-  specialization: z.string().optional(),
-  role: z.enum(["DOCTOR", "RECEPTIONIST"]).optional(),
-});
+const registerSchema = z
+  .object({
+    name: z
+      .string()
+      .min(2, "Name must be at least 2 characters")
+      .max(100, "Name must be at most 100 characters"),
+    role: z.enum(["DOCTOR", "RECEPTIONIST"]),
+    email: z.string().email("Please enter a valid email"),
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters")
+      .regex(/[A-Z]/, "Must contain at least one uppercase letter")
+      .regex(/[a-z]/, "Must contain at least one lowercase letter")
+      .regex(/[0-9]/, "Must contain at least one number")
+      .regex(/[^A-Za-z0-9]/, "Must contain at least one special character"),
+    departmentId: z.string().optional(),
+    specialization: z.string().optional(),
+  })
+  .refine(
+    (data) => {
+      if (data.role === "DOCTOR") {
+        return !!data.departmentId && data.departmentId.length > 0;
+      }
+      return true;
+    },
+    { message: "Please select a department", path: ["departmentId"] }
+  );
 
 type RegisterValues = z.infer<typeof registerSchema>;
 
@@ -68,13 +80,15 @@ export default function RegisterPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       name: "",
+      role: "DOCTOR",
       email: "",
       password: "",
       departmentId: "",
       specialization: "",
-      role: "DOCTOR",
     },
   });
+
+  const selectedRole = form.watch("role");
 
   useEffect(() => {
     api
@@ -86,15 +100,23 @@ export default function RegisterPage() {
   async function onSubmit(values: RegisterValues) {
     setIsLoading(true);
     try {
-      await registerUser(values);
+      const payload = {
+        ...values,
+        // For receptionist, send the first department as default (backend requires it)
+        departmentId:
+          values.role === "RECEPTIONIST"
+            ? departments[0]?.id ?? values.departmentId
+            : values.departmentId,
+      };
+      await registerUser(payload);
       toast.success("Registration successful!", {
         description: "You can now sign in with your credentials.",
       });
       router.push("/login");
     } catch (error: unknown) {
       const message =
-        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        "Registration failed. Please try again.";
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message || "Registration failed. Please try again.";
       toast.error("Registration failed", { description: message });
     } finally {
       setIsLoading(false);
@@ -106,7 +128,7 @@ export default function RegisterPage() {
       <CardHeader className="text-center">
         <CardTitle className="text-xl">Create Account</CardTitle>
         <CardDescription>
-          Register as a user or staff member
+          Register as a doctor or staff member
         </CardDescription>
       </CardHeader>
 
@@ -131,6 +153,56 @@ export default function RegisterPage() {
               )}
             />
 
+            {/* Role — Radio Buttons */}
+            <FormField
+              control={form.control}
+              name="role"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>I am registering as</FormLabel>
+                  <FormControl>
+                    <RadioGroup
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="grid grid-cols-2 gap-3"
+                    >
+                      <div>
+                        <RadioGroupItem
+                          value="DOCTOR"
+                          id="role-doctor"
+                          className="peer sr-only"
+                        />
+                        <Label
+                          htmlFor="role-doctor"
+                          className="flex flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-muted bg-transparent p-3 cursor-pointer transition-all hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 [&:has([data-state=checked])]:border-primary"
+                        >
+                          <Stethoscope className="h-5 w-5" />
+                          <span className="text-sm font-medium">Doctor</span>
+                        </Label>
+                      </div>
+                      <div>
+                        <RadioGroupItem
+                          value="RECEPTIONIST"
+                          id="role-receptionist"
+                          className="peer sr-only"
+                        />
+                        <Label
+                          htmlFor="role-receptionist"
+                          className="flex flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-muted bg-transparent p-3 cursor-pointer transition-all hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 [&:has([data-state=checked])]:border-primary"
+                        >
+                          <ClipboardList className="h-5 w-5" />
+                          <span className="text-sm font-medium">
+                            Receptionist
+                          </span>
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <FormField
               control={form.control}
               name="email"
@@ -140,7 +212,11 @@ export default function RegisterPage() {
                   <FormControl>
                     <Input
                       id="register-email"
-                      placeholder="dr.smith@mediflow.com"
+                      placeholder={
+                        selectedRole === "DOCTOR"
+                          ? "dr.smith@mediflow.com"
+                          : "staff@mediflow.com"
+                      }
                       type="email"
                       {...field}
                     />
@@ -169,78 +245,56 @@ export default function RegisterPage() {
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="departmentId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Department</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger id="register-department">
-                        <SelectValue placeholder="Select a department" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {departments.map((dept) => (
-                        <SelectItem key={dept.id} value={dept.id}>
-                          {dept.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {/* Doctor-only fields */}
+            {selectedRole === "DOCTOR" && (
+              <>
+                <FormField
+                  control={form.control}
+                  name="departmentId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Department</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                      >
+                        <FormControl>
+                          <SelectTrigger id="register-department">
+                            <SelectValue placeholder="Select a department" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {departments.map((dept) => (
+                            <SelectItem key={dept.id} value={dept.id}>
+                              {dept.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="specialization"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Specialization</FormLabel>
-                    <FormControl>
-                      <Input
-                        id="register-specialization"
-                        placeholder="Cardiology"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="role"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Role</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
+                <FormField
+                  control={form.control}
+                  name="specialization"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Specialization</FormLabel>
                       <FormControl>
-                        <SelectTrigger id="register-role">
-                          <SelectValue />
-                        </SelectTrigger>
+                        <Input
+                          id="register-specialization"
+                          placeholder="Cardiology"
+                          {...field}
+                        />
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="DOCTOR">User</SelectItem>
-                        <SelectItem value="RECEPTIONIST">Receptionist</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </>
+            )}
 
             <Button
               id="register-submit"
@@ -273,3 +327,4 @@ export default function RegisterPage() {
     </Card>
   );
 }
+

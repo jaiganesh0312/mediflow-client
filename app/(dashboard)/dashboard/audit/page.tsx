@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import api from "@/lib/api";
+import { RoleGuard } from "@/components/role-guard";
 import type { AuditLog } from "@/lib/types";
 
 export default function AuditPage() {
@@ -48,6 +49,7 @@ export default function AuditPage() {
   };
 
   return (
+    <RoleGuard allowedRoles={["ADMIN"]}>
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -99,5 +101,6 @@ export default function AuditPage() {
         </CardContent>
       </Card>
     </div>
+    </RoleGuard>
   );
 }
