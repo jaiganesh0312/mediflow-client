@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import api from "@/lib/api";
-import type { Doctor, UserRole, LoginPayload, RegisterPayload, AuthResponse, AuthState } from "@/lib/types";
+import type { User, UserRole, LoginPayload, RegisterPayload, AuthResponse, AuthState } from "@/lib/types";
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
@@ -48,7 +48,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const userStr = localStorage.getItem("mediflow_user");
     if (token && userStr) {
       try {
-        const user = JSON.parse(userStr) as Doctor;
+        const user = JSON.parse(userStr) as User;
         set({ user, token, isAuthenticated: true });
       } catch {
         set({ user: null, token: null, isAuthenticated: false });

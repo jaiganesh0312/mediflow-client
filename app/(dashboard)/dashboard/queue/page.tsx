@@ -8,7 +8,7 @@ import {
   SkipForward,
   AlertTriangle,
   Clock,
-  User,
+  User as UserIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -167,7 +167,7 @@ export default function QueuePage() {
             </div>
           ) : (
             <div className="flex flex-col items-center py-4 text-center">
-              <User className="mb-2 h-8 w-8 text-muted-foreground/40" />
+              <UserIcon className="mb-2 h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">No patient currently being served</p>
             </div>
           )}
@@ -200,9 +200,8 @@ export default function QueuePage() {
               {waitingTokens.map((token, idx) => (
                 <div
                   key={token.id}
-                  className={`flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted/50 ${
-                    token.isEmergency ? "border-destructive/30 bg-destructive/5" : "border-border/50"
-                  }`}
+                  className={`flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted/50 ${token.isEmergency ? "border-destructive/30 bg-destructive/5" : "border-border/50"
+                    }`}
                 >
                   <div className="flex items-center gap-4">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted text-sm font-bold">

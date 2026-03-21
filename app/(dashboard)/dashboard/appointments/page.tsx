@@ -168,9 +168,9 @@ export default function AppointmentsPage() {
                 )} />
                 <FormField control={form.control} name="userId" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>User</FormLabel>
+                    <FormLabel>Doctor</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="Select user" /></SelectTrigger></FormControl>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl>
                       <SelectContent>
                         {users.map((d) => (<SelectItem key={d.id} value={d.id}>{d.name} — {d.specialization ?? "General"}</SelectItem>))}
                       </SelectContent>
@@ -236,13 +236,13 @@ export default function AppointmentsPage() {
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-6 space-y-3">{[1,2,3,4].map(i => <div key={i} className="flex gap-4"><Skeleton className="h-5 w-32" /><Skeleton className="h-5 w-32" /><Skeleton className="h-5 w-24" /><Skeleton className="h-5 w-20" /></div>)}</div>
+            <div className="p-6 space-y-3">{[1, 2, 3, 4].map(i => <div key={i} className="flex gap-4"><Skeleton className="h-5 w-32" /><Skeleton className="h-5 w-32" /><Skeleton className="h-5 w-24" /><Skeleton className="h-5 w-20" /></div>)}</div>
           ) : appointments.length > 0 ? (
             <Table>
               <TableHeader>
-                <TableRow>
+                <TableRow>s
                   <TableHead>Patient</TableHead>
-                  <TableHead>User</TableHead>
+                  <TableHead>Doctor</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Time</TableHead>
                   <TableHead>Status</TableHead>
