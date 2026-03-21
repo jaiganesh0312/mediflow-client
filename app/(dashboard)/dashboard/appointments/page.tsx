@@ -240,7 +240,7 @@ export default function AppointmentsPage() {
           ) : appointments.length > 0 ? (
             <Table>
               <TableHeader>
-                <TableRow>s
+                <TableRow>
                   <TableHead>Patient</TableHead>
                   <TableHead>Doctor</TableHead>
                   <TableHead>Date</TableHead>
