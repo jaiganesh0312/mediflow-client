@@ -55,6 +55,7 @@ const registerSchema = z
       .regex(/[a-z]/, "Must contain at least one lowercase letter")
       .regex(/[0-9]/, "Must contain at least one number")
       .regex(/[^A-Za-z0-9]/, "Must contain at least one special character"),
+    confirmPassword: z.string().min(1, "Please confirm your password"),
     departmentId: z.string().optional(),
     specialization: z.string().optional(),
   })
@@ -66,7 +67,11 @@ const registerSchema = z
       return true;
     },
     { message: "Please select a department", path: ["departmentId"] }
-  );
+  )
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
 
 type RegisterValues = z.infer<typeof registerSchema>;
 
@@ -83,6 +88,7 @@ export default function RegisterPage() {
       role: "DOCTOR",
       email: "",
       password: "",
+      confirmPassword: "",
       departmentId: "",
       specialization: "",
     },
@@ -100,8 +106,10 @@ export default function RegisterPage() {
   async function onSubmit(values: RegisterValues) {
     setIsLoading(true);
     try {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { confirmPassword, ...dataToSend } = values;
       const payload = {
-        ...values,
+        ...dataToSend,
         // For receptionist, send the first department as default (backend requires it)
         departmentId:
           values.role === "RECEPTIONIST"
@@ -235,6 +243,25 @@ export default function RegisterPage() {
                   <FormControl>
                     <Input
                       id="register-password"
+                      placeholder="••••••••"
+                      type="password"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="confirmPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Confirm Password</FormLabel>
+                  <FormControl>
+                    <Input
+                      id="register-confirm-password"
                       placeholder="••••••••"
                       type="password"
                       {...field}
