@@ -184,6 +184,18 @@ export default function DashboardPage() {
                   </div>
                 </Link>
               </Button>
+              {/* Doctor: own schedule */}
+              {user?.role === "DOCTOR" && (
+                <Button asChild variant="outline" className="justify-start h-auto py-3">
+                  <Link href={`/dashboard/doctors/${user.id}`}>
+                    <CalendarCheck className="mr-2 h-4 w-4 text-chart-1" />
+                    <div className="text-left">
+                      <p className="text-sm font-medium">My Schedule</p>
+                      <p className="text-xs text-muted-foreground">Set your working hours</p>
+                    </div>
+                  </Link>
+                </Button>
+              )}
               {/* All roles: View Doctors */}
               <Button asChild variant="outline" className="justify-start h-auto py-3">
                 <Link href="/dashboard/doctors">
@@ -201,7 +213,7 @@ export default function DashboardPage() {
                     <ClipboardList className="mr-2 h-4 w-4 text-chart-3" />
                     <div className="text-left">
                       <p className="text-sm font-medium">Consultations</p>
-                      <p className="text-xs text-muted-foreground">View & create consultations</p>
+                      <p className="text-xs text-muted-foreground">View records and prescriptions</p>
                     </div>
                   </Link>
                 </Button>

@@ -3,39 +3,17 @@
 import { useEffect, useState } from "react";
 import {
   CalendarCheck,
-  Plus,
-  Search,
-  Filter,
   XCircle,
-  CheckCircle2,
-  Loader2,
+  ClipboardList,
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import {
   Select,
   SelectContent,
@@ -51,47 +29,36 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import Link from "next/link";
 import api from "@/lib/api";
-import type { Appointment, User, Patient } from "@/lib/types";
-
-const bookSchema = z.object({
-  patientId: z.string().uuid("Select a patient"),
-  userId: z.string().uuid("Select a user"),
-  date: z.string().min(1, "Date is required"),
-  startTime: z.string().min(1, "Start time is required"),
-  endTime: z.string().min(1, "End time is required"),
-  notes: z.string().optional(),
-});
-type BookValues = z.infer<typeof bookSchema>;
+import { BookAppointmentDialog } from "@/components/book-appointment-dialog";
+import { useAuthStore } from "@/lib/stores/auth-store";
+import { clinicDate } from "@/lib/clinic-time";
+import { errorMessage } from "@/lib/errors";
+import type { Appointment, User } from "@/lib/types";
 
 export default function AppointmentsPage() {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [users, setUsers] = useState<User[]>([]);
-  const [patients, setPatients] = useState<Patient[]>([]);
+  const { user, hasRole } = useAuthStore();
+  const isDoctor = user?.role === "DOCTOR";
+  const [mineOnly, setMineOnly] = useState(true);
   const [loading, setLoading] = useState(true);
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [creating, setCreating] = useState(false);
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterDate, setFilterDate] = useState("");
-
-  const form = useForm<BookValues>({
-    resolver: zodResolver(bookSchema),
-    defaultValues: { patientId: "", userId: "", date: "", startTime: "", endTime: "", notes: "" },
-  });
 
   async function fetchData() {
     try {
       const params: Record<string, string> = {};
       if (filterStatus !== "all") params.status = filterStatus;
       if (filterDate) params.date = filterDate;
-      const [aptsRes, docsRes, patsRes] = await Promise.all([
+      if (isDoctor && mineOnly) params.userId = user.id;
+      const [aptsRes, docsRes] = await Promise.all([
         api.get<{ data: Appointment[] }>("/appointments", { params }),
-        api.get<{ data: User[] }>("/users"),
-        api.get<{ data: Patient[] }>("/patients"),
+        api.get<{ data: User[] }>("/users", { params: { limit: 100 } }),
       ]);
       setAppointments(aptsRes.data.data ?? []);
       setUsers(docsRes.data.data ?? []);
-      setPatients(patsRes.data.data ?? []);
     } catch {
       toast.error("Failed to load appointments");
     } finally {
@@ -99,31 +66,15 @@ export default function AppointmentsPage() {
     }
   }
 
-  useEffect(() => { fetchData(); }, [filterStatus, filterDate]);
-
-  async function onSubmit(values: BookValues) {
-    setCreating(true);
-    try {
-      await api.post("/appointments", values);
-      toast.success("Appointment booked!");
-      setDialogOpen(false);
-      form.reset();
-      fetchData();
-    } catch (error: unknown) {
-      const msg = (error as { response?: { data?: { message?: string } } })?.response?.data?.message || "Failed to book";
-      toast.error(msg);
-    } finally {
-      setCreating(false);
-    }
-  }
+  useEffect(() => { fetchData(); }, [filterStatus, filterDate, mineOnly]);
 
   async function cancelAppointment(id: string) {
     try {
       await api.patch(`/appointments/${id}/cancel`);
       toast.success("Appointment cancelled");
       fetchData();
-    } catch {
-      toast.error("Failed to cancel");
+    } catch (error) {
+      toast.error(errorMessage(error, "Failed to cancel"));
     }
   }
 
@@ -141,85 +92,22 @@ export default function AppointmentsPage() {
           <h1 className="text-2xl font-bold tracking-tight">Appointments</h1>
           <p className="text-muted-foreground">Book and manage appointments</p>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button id="book-appointment-btn">
-              <Plus className="mr-2 h-4 w-4" />
-              Book Appointment
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg">
-            <DialogHeader>
-              <DialogTitle>Book Appointment</DialogTitle>
-            </DialogHeader>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField control={form.control} name="patientId" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Patient</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="Select patient" /></SelectTrigger></FormControl>
-                      <SelectContent>
-                        {patients.map((p) => (<SelectItem key={p.id} value={p.id}>{p.name} ({p.phone})</SelectItem>))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <FormField control={form.control} name="userId" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Doctor</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="Select Doctor" /></SelectTrigger></FormControl>
-                      <SelectContent>
-                        {users.map((d) => (<SelectItem key={d.id} value={d.id}>{d.name} — {d.specialization ?? "General"}</SelectItem>))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <div className="grid grid-cols-3 gap-3">
-                  <FormField control={form.control} name="date" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Date</FormLabel>
-                      <FormControl><Input type="date" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                  <FormField control={form.control} name="startTime" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Start</FormLabel>
-                      <FormControl><Input type="time" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                  <FormField control={form.control} name="endTime" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>End</FormLabel>
-                      <FormControl><Input type="time" {...field} /></FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                </div>
-                <FormField control={form.control} name="notes" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Notes (optional)</FormLabel>
-                    <FormControl><Input placeholder="Reason for visit..." {...field} /></FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )} />
-                <Button type="submit" className="w-full" disabled={creating}>
-                  {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Book Appointment
-                </Button>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
+        {hasRole("ADMIN", "RECEPTIONIST") && (
+          <BookAppointmentDialog doctors={users} onBooked={fetchData} />
+        )}
       </div>
 
       {/* Filters */}
       <div className="flex flex-col gap-3 sm:flex-row">
+        {isDoctor && (
+          <Select value={mineOnly ? "mine" : "all"} onValueChange={(v) => setMineOnly(v === "mine")}>
+            <SelectTrigger className="sm:w-48" aria-label="Whose appointments"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="mine">My appointments</SelectItem>
+              <SelectItem value="all">All doctors</SelectItem>
+            </SelectContent>
+          </Select>
+        )}
         <Input type="date" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} className="sm:w-48" placeholder="Filter by date" />
         <Select value={filterStatus} onValueChange={setFilterStatus}>
           <SelectTrigger className="sm:w-48"><SelectValue placeholder="All Statuses" /></SelectTrigger>
@@ -260,11 +148,20 @@ export default function AppointmentsPage() {
                       <Badge variant={statusColors[apt.status] ?? "outline"}>{apt.status}</Badge>
                     </TableCell>
                     <TableCell>
-                      {apt.status === "BOOKED" && (
-                        <Button variant="ghost" size="icon" onClick={() => cancelAppointment(apt.id)} title="Cancel">
-                          <XCircle className="h-4 w-4 text-destructive" />
-                        </Button>
-                      )}
+                      <div className="flex gap-1">
+                        {(user?.role === "ADMIN" || apt.userId === user?.id) && apt.status !== "CANCELLED" && apt.date.slice(0, 10) <= clinicDate() && (
+                          <Button asChild variant="ghost" size="icon" title="Consultation notes">
+                            <Link href={`/dashboard/consultations/new?appointmentId=${apt.id}&patientId=${apt.patientId}&userId=${apt.userId}`} aria-label="Consultation notes">
+                              <ClipboardList className="h-4 w-4" />
+                            </Link>
+                          </Button>
+                        )}
+                        {apt.status === "BOOKED" && (!isDoctor || apt.userId === user?.id) && (
+                          <Button variant="ghost" size="icon" onClick={() => cancelAppointment(apt.id)} title="Cancel">
+                            <XCircle className="h-4 w-4 text-destructive" />
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}

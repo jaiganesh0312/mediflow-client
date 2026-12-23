@@ -10,6 +10,7 @@ import {
   Clock,
   User as UserIcon,
 } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,22 +27,25 @@ import {
 import { useSocket } from "@/hooks/use-socket";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import api from "@/lib/api";
+import { IssueTokenDialog } from "@/components/issue-token-dialog";
+import { errorMessage } from "@/lib/errors";
 import type { Token, User } from "@/lib/types";
 
 export default function QueuePage() {
-  const { hasRole } = useAuthStore();
+  const { user, hasRole } = useAuthStore();
   const { onEvent } = useSocket();
   const [users, setUsers] = useState<User[]>([]);
-  const [selectedUser, setSelectedUser] = useState<string>("");
+  const [selectedUser, setSelectedUser] = useState<string>(user?.role === "DOCTOR" ? user.id : "");
   const [queue, setQueue] = useState<Token[]>([]);
   const [serving, setServing] = useState<Token | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get<{ data: User[] }>("/users").then((res) => {
+    api.get<{ data: User[] }>("/users", { params: { limit: 100 } }).then((res) => {
       const docs = res.data.data ?? [];
       setUsers(docs);
-      if (docs.length > 0) setSelectedUser(docs[0].id);
+      // Doctors start on their own queue, everyone else on the first doctor
+      if (docs.length > 0) setSelectedUser((current) => current || docs[0].id);
     }).catch(() => toast.error("Failed to load users"));
   }, []);
 
@@ -84,7 +88,7 @@ export default function QueuePage() {
       await api.patch(`/tokens/${tokenId}/call`);
       toast.success("Token called!");
       fetchQueue();
-    } catch { toast.error("Failed to call token"); }
+    } catch (error) { toast.error(errorMessage(error, "Failed to call token")); }
   }
 
   async function completeToken(tokenId: string) {
@@ -92,7 +96,7 @@ export default function QueuePage() {
       await api.patch(`/tokens/${tokenId}/complete`);
       toast.success("Consultation completed!");
       fetchQueue();
-    } catch { toast.error("Failed to complete"); }
+    } catch (error) { toast.error(errorMessage(error, "Failed to complete")); }
   }
 
   async function skipToken(tokenId: string) {
@@ -100,10 +104,15 @@ export default function QueuePage() {
       await api.patch(`/tokens/${tokenId}/skip`);
       toast.success("Token skipped");
       fetchQueue();
-    } catch { toast.error("Failed to skip"); }
+    } catch (error) { toast.error(errorMessage(error, "Failed to skip")); }
   }
 
   const waitingTokens = queue.filter((t) => t.status === "WAITING");
+  const seenTokens = queue.filter((t) => t.status === "COMPLETED");
+  // Doctors may act only on their own queue
+  const canAct = hasRole("ADMIN") || (hasRole("DOCTOR") && selectedUser === user?.id);
+  const notesHref = (t: Token) =>
+    `/dashboard/consultations/new?tokenId=${t.id}&patientId=${t.patientId}&userId=${t.userId}`;
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -112,6 +121,7 @@ export default function QueuePage() {
           <h1 className="text-2xl font-bold tracking-tight">Token Queue</h1>
           <p className="text-muted-foreground">Live patient queue management</p>
         </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
         <Select value={selectedUser} onValueChange={setSelectedUser}>
           <SelectTrigger className="w-64">
             <SelectValue placeholder="Select User" />
@@ -124,6 +134,14 @@ export default function QueuePage() {
             ))}
           </SelectContent>
         </Select>
+        {hasRole("ADMIN", "RECEPTIONIST") && (
+          <IssueTokenDialog
+            doctors={users}
+            defaultDoctorId={selectedUser}
+            onIssued={(id) => (id === selectedUser ? fetchQueue() : setSelectedUser(id))}
+          />
+        )}
+        </div>
       </div>
 
       {/* Currently Serving */}
@@ -154,8 +172,11 @@ export default function QueuePage() {
                   )}
                 </div>
               </div>
-              {hasRole("DOCTOR", "ADMIN") && (
+              {canAct && (
                 <div className="flex gap-2">
+                  <Button asChild size="sm" variant="secondary">
+                    <Link href={notesHref(serving)}>Consultation notes</Link>
+                  </Button>
                   <Button size="sm" onClick={() => completeToken(serving.id)}>
                     <CheckCircle2 className="mr-1 h-4 w-4" /> Complete
                   </Button>
@@ -219,7 +240,7 @@ export default function QueuePage() {
                       </p>
                     </div>
                   </div>
-                  {hasRole("DOCTOR", "ADMIN") && idx === 0 && !serving && (
+                  {canAct && idx === 0 && !serving && (
                     <Button size="sm" variant="outline" onClick={() => callNext(token.id)}>
                       <Play className="mr-1 h-3 w-3" /> Call
                     </Button>
@@ -235,6 +256,22 @@ export default function QueuePage() {
           )}
         </CardContent>
       </Card>
+
+      {canAct && seenTokens.length > 0 && (
+        <Card>
+          <CardHeader><CardTitle className="text-lg">Seen today ({seenTokens.length})</CardTitle></CardHeader>
+          <CardContent className="space-y-2">
+            {seenTokens.map((token) => (
+              <div key={token.id} className="flex items-center justify-between rounded-lg border p-3 text-sm">
+                <span>{token.tokenNumber} {token.patient?.name}</span>
+                <Button asChild size="sm" variant="outline">
+                  <Link href={notesHref(token)}>Consultation notes</Link>
+                </Button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

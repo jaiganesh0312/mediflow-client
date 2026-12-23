@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ClipboardList, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { format } from "date-fns";
 
@@ -28,7 +29,7 @@ export default function ConsultationsPage() {
     <div className="space-y-6 animate-fade-in">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Consultations</h1>
-        <p className="text-muted-foreground">View and manage consultation records</p>
+        <p className="text-muted-foreground">Open a record to view it or add medicines</p>
       </div>
 
       {loading ? (
@@ -38,7 +39,8 @@ export default function ConsultationsPage() {
       ) : consultations.length > 0 ? (
         <div className="space-y-3">
           {consultations.map((c) => (
-            <Card key={c.id} className="transition-all hover:border-primary/20">
+            <Link key={c.id} href={`/dashboard/consultations/${c.id}`} className="block">
+            <Card className="transition-all hover:border-primary/20">
               <CardContent className="p-4">
                 <div className="flex items-start justify-between">
                   <div>
@@ -60,6 +62,7 @@ export default function ConsultationsPage() {
                 </div>
               </CardContent>
             </Card>
+            </Link>
           ))}
         </div>
       ) : (

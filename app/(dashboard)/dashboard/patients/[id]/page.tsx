@@ -29,11 +29,13 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import api from "@/lib/api";
+import { useAuthStore } from "@/lib/stores/auth-store";
 import type { Patient, Consultation, Appointment } from "@/lib/types";
 
 export default function PatientDetailPage() {
   const params = useParams();
   const id = params.id as string;
+  const { hasRole } = useAuthStore();
   const [patient, setPatient] = useState<Patient | null>(null);
   const [consultations, setConsultations] = useState<Consultation[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -188,7 +190,11 @@ export default function PatientDetailPage() {
                     <div className="flex items-start justify-between">
                       <div>
                         <p className="font-medium">
-                          {consult.diagnosis ?? "General consultation"}
+                          {hasRole("DOCTOR", "ADMIN") ? (
+                            <Link href={`/dashboard/consultations/${consult.id}`} className="hover:underline">
+                              {consult.diagnosis ?? "General consultation"}
+                            </Link>
+                          ) : (consult.diagnosis ?? "General consultation")}
                         </p>
                         <p className="text-sm text-muted-foreground">
                           Dr. {consult.user?.name ?? "—"} •{" "}

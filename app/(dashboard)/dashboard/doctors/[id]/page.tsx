@@ -23,11 +23,15 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import api from "@/lib/api";
+import { AvailabilityEditor } from "@/components/availability-editor";
+import { useAuthStore } from "@/lib/stores/auth-store";
 import type { User, UserAvailability, Slot, SlotsResponse } from "@/lib/types";
 
 export default function DoctorDetailPage() {
   const params = useParams();
   const id = params.id as string;
+  const user = useAuthStore((s) => s.user);
+  const canEdit = user?.role === "ADMIN" || user?.id === id;
   const [doctor, setDoctor] = useState<User | null>(null);
   const [availability, setAvailability] = useState<UserAvailability[]>([]);
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -71,6 +75,12 @@ export default function DoctorDetailPage() {
     if (slotDate) fetchSlots(slotDate);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slotDate, id]);
+
+  async function refreshSchedule() {
+    const res = await api.get<{ data: UserAvailability[] }>(`/users/${id}/availability`);
+    setAvailability(res.data.data);
+    if (slotDate) fetchSlots(slotDate);
+  }
 
   const dayOrder = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 
@@ -207,6 +217,9 @@ export default function DoctorDetailPage() {
               <p className="text-sm text-muted-foreground text-center py-4">
                 No availability set
               </p>
+            )}
+            {canEdit && doctor.role === "DOCTOR" && (
+              <AvailabilityEditor doctorId={id} availability={availability} onSaved={refreshSchedule} />
             )}
           </CardContent>
         </Card>
