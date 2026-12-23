@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   CalendarCheck,
   XCircle,
+  CheckCircle2,
   ClipboardList,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -75,6 +76,16 @@ export default function AppointmentsPage() {
       fetchData();
     } catch (error) {
       toast.error(errorMessage(error, "Failed to cancel"));
+    }
+  }
+
+  async function completeAppointment(id: string) {
+    try {
+      await api.patch(`/appointments/${id}/complete`);
+      toast.success("Appointment completed");
+      fetchData();
+    } catch (error) {
+      toast.error(errorMessage(error, "Failed to complete"));
     }
   }
 
@@ -154,6 +165,11 @@ export default function AppointmentsPage() {
                             <Link href={`/dashboard/consultations/new?appointmentId=${apt.id}&patientId=${apt.patientId}&userId=${apt.userId}`} aria-label="Consultation notes">
                               <ClipboardList className="h-4 w-4" />
                             </Link>
+                          </Button>
+                        )}
+                        {apt.status === "BOOKED" && (user?.role === "ADMIN" || apt.userId === user?.id) && (
+                          <Button variant="ghost" size="icon" onClick={() => completeAppointment(apt.id)} title="Mark completed" aria-label="Mark completed">
+                            <CheckCircle2 className="h-4 w-4 text-green-600" />
                           </Button>
                         )}
                         {apt.status === "BOOKED" && (!isDoctor || apt.userId === user?.id) && (

@@ -45,12 +45,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useAuthStore } from "@/lib/stores/auth-store";
+import { E164_PHONE, PHONE_HINT, cleanPhone } from "@/lib/validation";
 import api from "@/lib/api";
 import type { Patient } from "@/lib/types";
 
 const createPatientSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100),
-  phone: z.string().min(10, "Please enter a valid phone number"),
+  phone: z.string().transform(cleanPhone).refine((v) => E164_PHONE.test(v), `Invalid phone number. ${PHONE_HINT}`),
   email: z.string().email("Invalid email").optional().or(z.literal("")),
   gender: z.string().optional(),
   bloodGroup: z.string().optional(),

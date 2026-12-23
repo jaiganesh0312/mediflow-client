@@ -27,6 +27,9 @@ import { Label } from "@/components/ui/label";
 import { RoleGuard } from "@/components/role-guard";
 import { AddUserDialog } from "@/components/add-user-dialog";
 import { useAuthStore } from "@/lib/stores/auth-store";
+import { toast } from "sonner";
+import { errorMessage } from "@/lib/errors";
+import { STRONG_PASSWORD, PASSWORD_HINT } from "@/lib/validation";
 import api from "@/lib/api";
 import type { User } from "@/lib/types";
 
@@ -75,7 +78,7 @@ function AdminPanelContent() {
       await api.patch(`/users/${userId}/toggle-active`);
       await fetchUsers();
     } catch (err) {
-      console.error("Failed to toggle user status:", err);
+      toast.error(errorMessage(err, "Failed to update user status"));
     } finally {
       setActionLoading(null);
     }
@@ -83,15 +86,20 @@ function AdminPanelContent() {
 
   const handleResetPassword = async () => {
     if (!passwordDialog.user || !newPassword) return;
+    if (!STRONG_PASSWORD.test(newPassword)) {
+      toast.error(PASSWORD_HINT);
+      return;
+    }
     setActionLoading(passwordDialog.user.id);
     try {
       await api.patch(`/users/${passwordDialog.user.id}/reset-password`, {
         newPassword,
       });
+      toast.success("Password reset");
       setPasswordDialog({ open: false, user: null });
       setNewPassword("");
     } catch (err) {
-      console.error("Failed to reset password:", err);
+      toast.error(errorMessage(err, "Failed to reset password"));
     } finally {
       setActionLoading(null);
     }
@@ -326,6 +334,7 @@ function AdminPanelContent() {
                 id="new-password"
                 type="password"
                 placeholder="Enter new password..."
+                aria-describedby="password-hint"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
               />
@@ -348,7 +357,7 @@ function AdminPanelContent() {
               onClick={handleResetPassword}
               disabled={
                 !newPassword ||
-                newPassword.length < 8 ||
+                !STRONG_PASSWORD.test(newPassword) ||
                 actionLoading === passwordDialog.user?.id
               }
             >
