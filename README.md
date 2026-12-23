@@ -41,7 +41,7 @@ MediFlow is a sophisticated, real-time clinical management interface designed to
 ```bash
 client/
 ├── app/                    # Next.js App Router (File-based routing)
-│   ├── (auth)/             # Authentication routes (Login, Register)
+│   ├── (auth)/             # Authentication routes (Login)
 │   ├── (dashboard)/        # Main application dashboards
 │   │   ├── dashboard/      # Role-specific dashboard views
 │   │   └── layout.tsx      # Sidebar and header layout for dashboard

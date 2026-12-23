@@ -21,6 +21,8 @@ export interface Department {
   updatedAt: string;
   rooms?: Room[];
   users?: User[];
+  /** Sent by the department list in place of `users` */
+  _count?: { users: number };
 }
 
 export interface Room {
@@ -67,6 +69,19 @@ export interface UserAvailability {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface Slot {
+  startTime: string;
+  endTime: string;
+  available: boolean;
+}
+
+export interface SlotsResponse {
+  date: string;
+  dayOfWeek: DayOfWeek;
+  slots: Slot[];
+  message?: string;
 }
 
 export interface Patient {
@@ -214,9 +229,9 @@ export interface RegisterPayload {
   name: string;
   email: string;
   password: string;
-  departmentId?: string;
+  departmentId: string;
   specialization?: string;
-  role?: UserRole;
+  role: "DOCTOR" | "RECEPTIONIST";
 }
 
 export interface AuthResponse {
@@ -227,26 +242,39 @@ export interface AuthResponse {
 // ─── Analytics Types ─────────────────────────────────────────────────────
 
 export interface WaitTimeAnalytics {
-  avgWaitTimeMin: number;
-  minWaitTimeMin: number;
-  maxWaitTimeMin: number;
-  avgConsultationTimeMin: number;
+  avgWaitMin: number;
+  minWaitMin: number;
+  maxWaitMin: number;
+  avgConsultMin: number;
   totalPatients: number;
 }
 
 export interface UserLoadItem {
   userId: string;
-  userName: string;
-  totalPatients: number;
+  name: string;
+  specialization: string | null;
+  appointments: number;
+  totalTokens: number;
   completed: number;
-  inProgress: number;
   waiting: number;
+}
+
+export interface UserLoadResponse {
+  date: string;
+  users: UserLoadItem[];
 }
 
 export interface PeakHourItem {
   hour: number;
-  count: number;
-  isPeak: boolean;
+  tokens: number;
+  appointments: number;
+  total: number;
+}
+
+export interface PeakHoursResponse {
+  date: string;
+  peakHour: PeakHourItem;
+  hourlyDistribution: PeakHourItem[];
 }
 
 // ─── UI & Store Types ──────────────────────────────────────────────────────
@@ -258,7 +286,6 @@ export interface AuthState {
   isLoading: boolean;
 
   login: (payload: LoginPayload) => Promise<void>;
-  register: (payload: RegisterPayload) => Promise<void>;
   logout: () => void;
   hydrate: () => void;
   getRole: () => UserRole | null;

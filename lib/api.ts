@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api",
+  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api",
   headers: { "Content-Type": "application/json" },
 });
 
@@ -24,7 +24,8 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    if (error.response?.status === 401) {
+    // A 401 from login means wrong credentials: let the form show it
+    if (error.response?.status === 401 && error.config?.url !== "/auth/login") {
       if (typeof window !== "undefined") {
         localStorage.removeItem("mediflow_token");
         localStorage.removeItem("mediflow_user");

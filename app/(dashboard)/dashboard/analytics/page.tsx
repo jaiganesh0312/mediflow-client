@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { RoleGuard } from "@/components/role-guard";
 import api from "@/lib/api";
-import type { WaitTimeAnalytics, UserLoadItem, PeakHourItem } from "@/lib/types";
+import type { WaitTimeAnalytics, UserLoadItem, PeakHourItem, UserLoadResponse, PeakHoursResponse } from "@/lib/types";
 
 export default function AnalyticsPage() {
   const [waitTimes, setWaitTimes] = useState<WaitTimeAnalytics | null>(null);
@@ -27,12 +27,12 @@ export default function AnalyticsPage() {
         const params = date ? { date } : {};
         const [wtRes, dlRes, phRes] = await Promise.all([
           api.get<{ data: WaitTimeAnalytics }>("/analytics/wait-times", { params }),
-          api.get<{ data: UserLoadItem[] }>("/analytics/user-load", { params }),
-          api.get<{ data: PeakHourItem[] }>("/analytics/peak-hours", { params }),
+          api.get<{ data: UserLoadResponse }>("/analytics/user-load", { params }),
+          api.get<{ data: PeakHoursResponse }>("/analytics/peak-hours", { params }),
         ]);
         setWaitTimes(wtRes.data.data);
-        setUserLoad(dlRes.data.data ?? []);
-        setPeakHours(phRes.data.data ?? []);
+        setUserLoad(dlRes.data.data.users);
+        setPeakHours(phRes.data.data.hourlyDistribution);
       } catch {
         toast.error("Failed to load analytics");
       } finally {
@@ -41,6 +41,9 @@ export default function AnalyticsPage() {
     }
     fetchAnalytics();
   }, [date]);
+
+  // Bars are scaled to the busiest hour; ties are all marked as peak
+  const busiest = Math.max(...peakHours.map((p) => p.total));
 
   return (
     <RoleGuard allowedRoles={["DOCTOR", "ADMIN"]}>
@@ -63,24 +66,24 @@ export default function AnalyticsPage() {
           <Card>
             <CardContent className="p-5">
               <p className="text-sm text-muted-foreground">Avg Wait Time</p>
-              <p className="mt-1 text-3xl font-bold">{waitTimes.avgWaitTimeMin}<span className="text-lg text-muted-foreground">min</span></p>
+              <p className="mt-1 text-3xl font-bold">{waitTimes.avgWaitMin}<span className="text-lg text-muted-foreground">min</span></p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-5">
               <p className="text-sm text-muted-foreground">Avg Consultation</p>
-              <p className="mt-1 text-3xl font-bold">{waitTimes.avgConsultationTimeMin}<span className="text-lg text-muted-foreground">min</span></p>
+              <p className="mt-1 text-3xl font-bold">{waitTimes.avgConsultMin}<span className="text-lg text-muted-foreground">min</span></p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-5">
               <p className="text-sm text-muted-foreground">Min Wait</p>
-              <p className="mt-1 text-3xl font-bold">{waitTimes.minWaitTimeMin}<span className="text-lg text-muted-foreground">min</span></p>
+              <p className="mt-1 text-3xl font-bold">{waitTimes.minWaitMin}<span className="text-lg text-muted-foreground">min</span></p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-5">
-              <p className="text-sm text-muted-foreground">Total Patients</p>
+              <p className="text-sm text-muted-foreground">Patients Seen</p>
               <p className="mt-1 text-3xl font-bold">{waitTimes.totalPatients}</p>
             </CardContent>
           </Card>
@@ -102,8 +105,8 @@ export default function AnalyticsPage() {
                 {userLoad.map((doc) => (
                   <div key={doc.userId} className="flex items-center justify-between rounded-lg border border-border/50 p-3">
                     <div>
-                      <p className="font-medium text-sm">{doc.userName}</p>
-                      <p className="text-xs text-muted-foreground">{doc.totalPatients} patients</p>
+                      <p className="font-medium text-sm">{doc.name}</p>
+                      <p className="text-xs text-muted-foreground">{doc.appointments} appointments, {doc.totalTokens} tokens</p>
                     </div>
                     <div className="flex gap-1">
                       <Badge variant="secondary" className="text-xs">{doc.completed} done</Badge>
@@ -136,12 +139,12 @@ export default function AnalyticsPage() {
                     </span>
                     <div className="flex-1 h-6 rounded bg-muted overflow-hidden">
                       <div
-                        className={`h-full rounded transition-all ${ph.isPeak ? "bg-primary" : "bg-primary/30"}`}
-                        style={{ width: `${Math.min(100, (ph.count / Math.max(...peakHours.map(p => p.count))) * 100)}%` }}
+                        className={`h-full rounded transition-all ${ph.total === busiest ? "bg-primary" : "bg-primary/30"}`}
+                        style={{ width: `${Math.min(100, (ph.total / busiest) * 100)}%` }}
                       />
                     </div>
-                    <span className="w-8 text-xs text-right font-mono">{ph.count}</span>
-                    {ph.isPeak && <Badge variant="destructive" className="text-[10px] px-1.5 py-0">Peak</Badge>}
+                    <span className="w-8 text-xs text-right font-mono">{ph.total}</span>
+                    {ph.total === busiest && <Badge variant="destructive" className="text-[10px] px-1.5 py-0">Peak</Badge>}
                   </div>
                 ))}
               </div>

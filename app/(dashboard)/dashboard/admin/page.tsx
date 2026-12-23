@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { RoleGuard } from "@/components/role-guard";
+import { AddUserDialog } from "@/components/add-user-dialog";
+import { useAuthStore } from "@/lib/stores/auth-store";
 import api from "@/lib/api";
 import type { User } from "@/lib/types";
 
@@ -41,6 +43,7 @@ export default function AdminPanelPage() {
 }
 
 function AdminPanelContent() {
+  const currentUserId = useAuthStore((s) => s.user?.id);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -117,14 +120,17 @@ function AdminPanelContent() {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-          <Shield className="h-6 w-6 text-primary" />
-          Admin Panel
-        </h1>
-        <p className="text-muted-foreground">
-          Manage all users, reset passwords, and control access.
-        </p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
+            <Shield className="h-6 w-6 text-primary" />
+            Admin Panel
+          </h1>
+          <p className="text-muted-foreground">
+            Manage all users, reset passwords, and control access.
+          </p>
+        </div>
+        <AddUserDialog onCreated={fetchUsers} />
       </div>
 
       {/* Stats */}
@@ -267,7 +273,7 @@ function AdminPanelContent() {
                             variant={u.isActive ? "destructive" : "default"}
                             size="sm"
                             onClick={() => handleToggleActive(u.id)}
-                            disabled={actionLoading === u.id}
+                            disabled={actionLoading === u.id || u.id === currentUserId}
                           >
                             {actionLoading === u.id ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />

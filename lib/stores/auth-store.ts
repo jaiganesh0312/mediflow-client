@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import api from "@/lib/api";
-import type { User, UserRole, LoginPayload, RegisterPayload, AuthResponse, AuthState } from "@/lib/types";
+import type { User, UserRole, LoginPayload, AuthResponse, AuthState } from "@/lib/types";
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
@@ -18,17 +18,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       localStorage.setItem("mediflow_token", accessToken);
       localStorage.setItem("mediflow_user", JSON.stringify(user));
       set({ user, token: accessToken, isAuthenticated: true, isLoading: false });
-    } catch (error) {
-      set({ isLoading: false });
-      throw error;
-    }
-  },
-
-  register: async (payload: RegisterPayload) => {
-    set({ isLoading: true });
-    try {
-      await api.post("/auth/register", payload);
-      set({ isLoading: false });
     } catch (error) {
       set({ isLoading: false });
       throw error;

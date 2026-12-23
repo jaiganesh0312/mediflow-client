@@ -188,7 +188,7 @@ export default function DepartmentsPage() {
                   {dept.description || "No description available"}
                 </p>
                 <div className="mt-3 flex gap-4 text-xs text-muted-foreground">
-                  <span>{dept.users?.length ?? 0} users</span>
+                  <span>{dept._count?.users ?? 0} users</span>
                   <span>{dept.rooms?.length ?? 0} rooms</span>
                 </div>
               </CardContent>

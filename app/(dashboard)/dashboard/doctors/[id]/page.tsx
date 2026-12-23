@@ -23,14 +23,14 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import api from "@/lib/api";
-import type { User, UserAvailability } from "@/lib/types";
+import type { User, UserAvailability, Slot, SlotsResponse } from "@/lib/types";
 
 export default function DoctorDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const [doctor, setDoctor] = useState<User | null>(null);
   const [availability, setAvailability] = useState<UserAvailability[]>([]);
-  const [slots, setSlots] = useState<string[]>([]);
+  const [slots, setSlots] = useState<Slot[]>([]);
   const [slotDate, setSlotDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [loading, setLoading] = useState(true);
   const [slotsLoading, setSlotsLoading] = useState(false);
@@ -56,10 +56,10 @@ export default function DoctorDetailPage() {
   async function fetchSlots(date: string) {
     setSlotsLoading(true);
     try {
-      const res = await api.get<{ data: string[] }>(`/users/${id}/slots`, {
+      const res = await api.get<{ data: SlotsResponse }>(`/users/${id}/slots`, {
         params: { date },
       });
-      setSlots(res.data.data ?? []);
+      setSlots(res.data.data.slots);
     } catch {
       setSlots([]);
     } finally {
@@ -236,11 +236,13 @@ export default function DoctorDetailPage() {
               <div className="grid grid-cols-3 gap-2">
                 {slots.map((slot) => (
                   <Badge
-                    key={slot}
+                    key={slot.startTime}
                     variant="outline"
-                    className="cursor-pointer justify-center py-2 text-xs font-mono hover:bg-primary/10 hover:border-primary/30 transition-colors"
+                    title={slot.available ? "Available" : "Booked"}
+                    className={`justify-center py-2 text-xs font-mono ${slot.available ? "" : "text-muted-foreground line-through opacity-50"}`}
                   >
-                    {slot}
+                    {slot.startTime}
+                    {!slot.available && <span className="sr-only"> booked</span>}
                   </Badge>
                 ))}
               </div>
