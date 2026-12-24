@@ -6,7 +6,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, LogIn } from "lucide-react";
+import { Loader2, LogIn, Stethoscope, UserCheck } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -35,6 +37,21 @@ const loginSchema = z.object({
 
 type LoginValues = z.infer<typeof loginSchema>;
 
+const DEMO_ACCOUNTS = [
+  {
+    role: "Receptionist",
+    email: "rec@mediflow.com",
+    password: "Password@123",
+    icon: UserCheck,
+  },
+  {
+    role: "Doctor",
+    email: "doctor@mediflow.com",
+    password: "Password@123",
+    icon: Stethoscope,
+  },
+] as const;
+
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuthStore();
@@ -61,8 +78,15 @@ export default function LoginPage() {
     }
   }
 
+  function fillDemoAccount(email: string, password: string) {
+    form.setValue("email", email, { shouldValidate: true });
+    form.setValue("password", password, { shouldValidate: true });
+    toast.info(`Filled credentials for ${email}`);
+  }
+
   return (
-    <Card className="glass animate-fade-in border-border/50">
+    <div className="space-y-4">
+      <Card className="glass animate-fade-in border-border/50">
       <CardHeader className="text-center">
         <CardTitle className="text-xl">Sign In</CardTitle>
         <CardDescription>
@@ -135,6 +159,50 @@ export default function LoginPage() {
           Need an account? Ask your clinic administrator.
         </p>
       </CardFooter>
-    </Card>
+      </Card>
+
+      {/* Sample Accounts for trying out */}
+      <Card className="border-border/50 bg-card/60 backdrop-blur-sm animate-fade-in">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-sm font-medium">Sample Accounts</CardTitle>
+            <Badge variant="outline" className="text-[10px]">
+              Demo Access
+            </Badge>
+          </div>
+          <CardDescription className="text-xs">
+            Click a role to auto-fill credentials into the sign-in form.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {DEMO_ACCOUNTS.map((acct) => (
+            <div
+              key={acct.role}
+              className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-background/50 px-3 py-2.5"
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                  <acct.icon className="h-4 w-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-foreground">{acct.role}</p>
+                  <p className="truncate font-mono text-[11px] text-muted-foreground">
+                    {acct.email} · {acct.password}
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                size="xs"
+                onClick={() => fillDemoAccount(acct.email, acct.password)}
+              >
+                Use
+              </Button>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
   );
 }

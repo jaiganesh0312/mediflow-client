@@ -168,7 +168,7 @@ export default function DepartmentsPage() {
           {departments.map((dept) => (
             <Card
               key={dept.id}
-              className="group cursor-pointer transition-all hover:shadow-md hover:border-primary/20"
+              className="transition-all"
             >
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">

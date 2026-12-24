@@ -296,7 +296,7 @@ export default function PatientsPage() {
               </TableHeader>
               <TableBody>
                 {patients.map((patient) => (
-                  <TableRow key={patient.id} className="cursor-pointer">
+                  <TableRow key={patient.id}>
                     <TableCell>
                       <Link
                         href={`/dashboard/patients/${patient.id}`}
