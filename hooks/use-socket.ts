@@ -3,7 +3,7 @@
 import { useEffect, useRef, useCallback } from "react";
 import { io, Socket } from "socket.io-client";
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_WS_URL || "http://localhost:3001";
+const SOCKET_URL = process.env.NEXT_PUBLIC_WS_URL || "http://localhost:5000";
 
 export function useSocket() {
   const socketRef = useRef<Socket | null>(null);
@@ -11,6 +11,7 @@ export function useSocket() {
   useEffect(() => {
     const socket = io(`${SOCKET_URL}/queue`, {
       transports: ["websocket"],
+      auth: { token: localStorage.getItem("mediflow_token") },
       autoConnect: true,
     });
 
@@ -18,6 +19,10 @@ export function useSocket() {
 
     socket.on("connect", () => {
       console.log("[WS] Connected to queue namespace");
+    });
+
+    socket.on("connect_error", (err) => {
+      console.warn("[WS] Connection failed:", err.message);
     });
 
     socket.on("disconnect", () => {

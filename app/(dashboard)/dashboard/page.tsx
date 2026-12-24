@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   CalendarCheck,
   ListOrdered,
@@ -20,6 +20,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import api from "@/lib/api";
+import { useSocket } from "@/hooks/use-socket";
+import { clinicDate } from "@/lib/clinic-time";
 import type { Appointment, User, StatsData } from "@/lib/types";
 
 export default function DashboardPage() {
@@ -28,15 +30,16 @@ export default function DashboardPage() {
   const [recentAppointments, setRecentAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function fetchData() {
+  const { onEvent } = useSocket();
+
+  const fetchData = useCallback(async () => {
       try {
         const [doctors, patients, appointments] = await Promise.all([
           // /users defaults to role=DOCTOR
           api.get<{ data: User[] }>("/users"),
           api.get<{ data: unknown[] }>("/patients"),
           api.get<{ data: Appointment[] }>("/appointments", {
-            params: { date: new Date().toISOString().split("T")[0] },
+            params: { date: clinicDate() },
           }),
         ]);
 
@@ -52,9 +55,16 @@ export default function DashboardPage() {
       } finally {
         setLoading(false);
       }
-    }
-    fetchData();
   }, []);
+
+  useEffect(() => { fetchData(); }, [fetchData]);
+
+  // Refresh when appointments or tokens change elsewhere
+  useEffect(() => {
+    const events = ["appointment:booked", "appointment:cancelled", "token:issued", "token:completed"];
+    const cleanups = events.map((e) => onEvent(e, () => fetchData()));
+    return () => cleanups.forEach((fn) => fn());
+  }, [onEvent, fetchData]);
 
   const statCards = [
     {

@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/table";
 import Link from "next/link";
 import api from "@/lib/api";
+import { useSocket } from "@/hooks/use-socket";
 import { BookAppointmentDialog } from "@/components/book-appointment-dialog";
 import { useAuthStore } from "@/lib/stores/auth-store";
 import { clinicDate } from "@/lib/clinic-time";
@@ -68,6 +69,12 @@ export default function AppointmentsPage() {
   }
 
   useEffect(() => { fetchData(); }, [filterStatus, filterDate, mineOnly]);
+
+  const { onEvent } = useSocket();
+  useEffect(() => {
+    const cleanups = ["appointment:booked", "appointment:cancelled"].map((e) => onEvent(e, () => fetchData()));
+    return () => cleanups.forEach((fn) => fn());
+  }, [onEvent, filterStatus, filterDate, mineOnly]);
 
   async function cancelAppointment(id: string) {
     try {
