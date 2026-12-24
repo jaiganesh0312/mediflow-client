@@ -17,10 +17,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useAuthStore } from "@/lib/stores/auth-store";
+import { useUnreadCount } from "@/hooks/use-unread-count";
 
 export function DashboardHeader() {
   const router = useRouter();
   const { user, logout } = useAuthStore();
+  const unread = useUnreadCount();
 
   const initials = user?.name
     ?.split(" ")
@@ -45,12 +47,14 @@ export function DashboardHeader() {
         onClick={() => router.push("/dashboard/notifications")}
       >
         <Bell className="h-4 w-4" />
-        <Badge
-          variant="destructive"
-          className="absolute -right-1 -top-1 h-4 min-w-4 px-1 text-[10px]"
-        >
-          3
-        </Badge>
+        {unread > 0 && (
+          <Badge
+            variant="destructive"
+            className="absolute -right-1 -top-1 h-4 min-w-4 px-1 text-[10px]"
+          >
+            {unread > 99 ? "99+" : unread}
+          </Badge>
+        )}
       </Button>
 
       {/* User Menu */}

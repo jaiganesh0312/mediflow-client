@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import api from "@/lib/api";
+import { useSocket } from "@/hooks/use-socket";
+import { NOTIFICATIONS_CHANGED } from "@/hooks/use-unread-count";
 import type { Notification } from "@/lib/types";
 
 export default function NotificationsPage() {
@@ -20,6 +22,7 @@ export default function NotificationsPage() {
     try {
       const res = await api.get<{ data: Notification[] }>("/notifications");
       setNotifications(res.data.data ?? []);
+      window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
     } catch {
       toast.error("Failed to load notifications");
     } finally {
@@ -28,6 +31,9 @@ export default function NotificationsPage() {
   }
 
   useEffect(() => { fetchNotifications(); }, []);
+
+  const { onEvent } = useSocket();
+  useEffect(() => onEvent("notification:new", () => fetchNotifications()), [onEvent]);
 
   async function markRead(id: string) {
     try {
